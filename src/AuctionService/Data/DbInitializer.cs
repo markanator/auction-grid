@@ -1,8 +1,7 @@
-﻿using AuctionService.Data;
+﻿using Microsoft.EntityFrameworkCore;
 using AuctionService.Entities;
-using Microsoft.EntityFrameworkCore;
 
-namespace AuctionService;
+namespace AuctionService.Data;
 
 public class DbInitializer
 {
@@ -16,7 +15,8 @@ public class DbInitializer
     context.Database.Migrate();
 
     if (context.Auctions.Any()) {
-      Console.WriteLine("Auctions already exist");
+        Console.WriteLine("Auctions already exist");
+        return;
     }
 
     var auctions = new List<Auction>(){
