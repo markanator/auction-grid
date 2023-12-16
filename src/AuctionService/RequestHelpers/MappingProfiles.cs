@@ -1,4 +1,8 @@
-﻿using AuctionService.Dtos;
+﻿/*
+ *   Copyright (c) 2023 Mark Ambrocio <wowmarkambro@gmail.com>
+ *   All rights reserved.
+ */
+using AuctionService.Dtos;
 using AuctionService.Entities;
 using AutoMapper;
 

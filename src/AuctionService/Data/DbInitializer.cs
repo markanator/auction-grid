@@ -1,4 +1,8 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿/*
+ *   Copyright (c) 2023 Mark Ambrocio <wowmarkambro@gmail.com>
+ *   All rights reserved.
+ */
+using Microsoft.EntityFrameworkCore;
 using AuctionService.Entities;
 
 namespace AuctionService.Data;

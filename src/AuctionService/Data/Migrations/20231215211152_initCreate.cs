@@ -1,4 +1,8 @@
-﻿using System;
+﻿/*
+ *   Copyright (c) 2023 Mark Ambrocio <wowmarkambro@gmail.com>
+ *   All rights reserved.
+ */
+using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable

@@ -1,4 +1,8 @@
-﻿namespace AuctionService.Entities;
+﻿/*
+ *   Copyright (c) 2023 Mark Ambrocio <wowmarkambro@gmail.com>
+ *   All rights reserved.
+ */
+namespace AuctionService.Entities;
 
 public class Auction
 {

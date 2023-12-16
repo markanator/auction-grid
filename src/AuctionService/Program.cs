@@ -1,3 +1,7 @@
+/*
+ *   Copyright (c) 2023 Mark Ambrocio <wowmarkambro@gmail.com>
+ *   All rights reserved.
+ */
 using AuctionService.Data;
 using Microsoft.EntityFrameworkCore;
 

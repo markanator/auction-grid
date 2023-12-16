@@ -1,4 +1,8 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
+﻿/*
+ *   Copyright (c) 2023 Mark Ambrocio <wowmarkambro@gmail.com>
+ *   All rights reserved.
+ */
+using System.ComponentModel.DataAnnotations.Schema;
 using AuctionService.Entities;
 
 namespace AuctionService;

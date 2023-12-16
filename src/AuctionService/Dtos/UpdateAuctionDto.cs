@@ -1,4 +1,8 @@
-﻿namespace AuctionService.Dtos;
+﻿/*
+ *   Copyright (c) 2023 Mark Ambrocio <wowmarkambro@gmail.com>
+ *   All rights reserved.
+ */
+namespace AuctionService.Dtos;
 
 public class UpdateAuctionDto
 {
