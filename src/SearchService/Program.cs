@@ -3,6 +3,7 @@
  *   All rights reserved.
  */
 using System.Net;
+using MassTransit;
 using MongoDB.Driver;
 using MongoDB.Entities;
 using Polly;
@@ -13,8 +14,15 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllers();
-builder.Services.AddHttpClient<AuctionServiceHttpClient>()
-                .AddPolicyHandler(GetPolicy());
+builder.Services.AddHttpClient<AuctionServiceHttpClient>().AddPolicyHandler(GetPolicy());
+builder.Services.AddMassTransit(x =>
+{
+  x.UsingRabbitMq((context, cfg) =>
+  {
+    // configures endpoints with defaults
+    cfg.ConfigureEndpoints(context);
+  });
+});
 
 
 await DB.InitAsync("SearchDb", MongoClientSettings

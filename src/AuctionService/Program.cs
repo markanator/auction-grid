@@ -3,6 +3,7 @@
  *   All rights reserved.
  */
 using AuctionService.Data;
+using MassTransit;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -15,6 +16,15 @@ builder.Services.AddDbContext<AuctionDbContext>(options =>
   );
 // Add AutoMapper
 builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
+
+builder.Services.AddMassTransit(x =>
+{
+  x.UsingRabbitMq((context, cfg) =>
+  {
+    // configures endpoints with defaults
+    cfg.ConfigureEndpoints(context);
+  });
+});
 
 var app = builder.Build();
 
