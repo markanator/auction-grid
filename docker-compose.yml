@@ -6,7 +6,7 @@ services:
     ports:
       - 5435:5432
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - /var/lib/postgresql/data
   adminer:
     image: adminer:latest
     container_name: adminer
@@ -24,7 +24,4 @@ services:
     ports:
       - 27018:27017
     volumes:
-      - mongodata:/var/lib/mongodb/data
-volumes:
-  pgdata:
-  mongodata:
+      - /var/lib/mongodb/data
