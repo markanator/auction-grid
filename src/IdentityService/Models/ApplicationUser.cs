@@ -1,5 +1,7 @@
-﻿// Copyright (c) Duende Software. All rights reserved.
-// See LICENSE in the project root for license information.
+﻿/*
+ *   Copyright (c) 2023 Mark Ambrocio <wowmarkambro@gmail.com>
+ *   All rights reserved.
+ */
 
 
 using Microsoft.AspNetCore.Identity;

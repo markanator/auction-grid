@@ -1,4 +1,8 @@
-﻿using Duende.IdentityServer.Models;
+﻿/*
+ *   Copyright (c) 2023 Mark Ambrocio <wowmarkambro@gmail.com>
+ *   All rights reserved.
+ */
+using Duende.IdentityServer.Models;
 
 namespace IdentityService;
 

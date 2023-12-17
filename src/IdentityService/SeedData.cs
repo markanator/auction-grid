@@ -1,4 +1,8 @@
-﻿using System.Security.Claims;
+﻿/*
+ *   Copyright (c) 2023 Mark Ambrocio <wowmarkambro@gmail.com>
+ *   All rights reserved.
+ */
+using System.Security.Claims;
 using IdentityModel;
 using IdentityService.Data;
 using IdentityService.Models;
@@ -12,76 +16,70 @@ public class SeedData
 {
     public static void EnsureSeedData(WebApplication app)
     {
-        using (var scope = app.Services.GetRequiredService<IServiceScopeFactory>().CreateScope())
+        using var scope = app.Services.GetRequiredService<IServiceScopeFactory>().CreateScope();
+        var context = scope.ServiceProvider.GetService<ApplicationDbContext>();
+        context.Database.Migrate();
+
+        var userMgr = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+
+        if (userMgr.Users.Any()) return;
+
+        var mark = userMgr.FindByNameAsync("mark").Result;
+        if (mark == null)
         {
-            var context = scope.ServiceProvider.GetService<ApplicationDbContext>();
-            context.Database.Migrate();
-
-            var userMgr = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
-            var alice = userMgr.FindByNameAsync("alice").Result;
-            if (alice == null)
+            mark = new ApplicationUser
             {
-                alice = new ApplicationUser
-                {
-                    UserName = "alice",
-                    Email = "AliceSmith@email.com",
-                    EmailConfirmed = true,
-                };
-                var result = userMgr.CreateAsync(alice, "Pass123$").Result;
-                if (!result.Succeeded)
-                {
-                    throw new Exception(result.Errors.First().Description);
-                }
+                UserName = "mark",
+                Email = "Markambro@email.com",
+                EmailConfirmed = true,
+            };
+            var result = userMgr.CreateAsync(mark, "Pass123!$%^").Result;
+            if (!result.Succeeded)
+            {
+                throw new Exception(result.Errors.First().Description);
+            }
 
-                result = userMgr.AddClaimsAsync(alice, new Claim[]{
-                            new Claim(JwtClaimTypes.Name, "Alice Smith"),
-                            new Claim(JwtClaimTypes.GivenName, "Alice"),
-                            new Claim(JwtClaimTypes.FamilyName, "Smith"),
-                            new Claim(JwtClaimTypes.WebSite, "http://alice.com"),
+            result = userMgr.AddClaimsAsync(mark, new Claim[]{
+                            new Claim(JwtClaimTypes.Name, "Mark Ambro"),
                         }).Result;
-                if (!result.Succeeded)
-                {
-                    throw new Exception(result.Errors.First().Description);
-                }
-                Log.Debug("alice created");
-            }
-            else
+            if (!result.Succeeded)
             {
-                Log.Debug("alice already exists");
+                throw new Exception(result.Errors.First().Description);
+            }
+            Log.Debug("mark created");
+        }
+        else
+        {
+            Log.Debug("mark already exists");
+        }
+
+        var lore = userMgr.FindByNameAsync("lore").Result;
+        if (lore == null)
+        {
+            lore = new ApplicationUser
+            {
+                UserName = "lore",
+                Email = "LoreAmbro@email.com",
+                EmailConfirmed = true
+            };
+            var result = userMgr.CreateAsync(lore, "Pass123$%^").Result;
+            if (!result.Succeeded)
+            {
+                throw new Exception(result.Errors.First().Description);
             }
 
-            var bob = userMgr.FindByNameAsync("bob").Result;
-            if (bob == null)
-            {
-                bob = new ApplicationUser
-                {
-                    UserName = "bob",
-                    Email = "BobSmith@email.com",
-                    EmailConfirmed = true
-                };
-                var result = userMgr.CreateAsync(bob, "Pass123$").Result;
-                if (!result.Succeeded)
-                {
-                    throw new Exception(result.Errors.First().Description);
-                }
-
-                result = userMgr.AddClaimsAsync(bob, new Claim[]{
-                            new Claim(JwtClaimTypes.Name, "Bob Smith"),
-                            new Claim(JwtClaimTypes.GivenName, "Bob"),
-                            new Claim(JwtClaimTypes.FamilyName, "Smith"),
-                            new Claim(JwtClaimTypes.WebSite, "http://bob.com"),
-                            new Claim("location", "somewhere")
+            result = userMgr.AddClaimsAsync(lore, new Claim[]{
+                            new Claim(JwtClaimTypes.Name, "Lore Ambro"),
                         }).Result;
-                if (!result.Succeeded)
-                {
-                    throw new Exception(result.Errors.First().Description);
-                }
-                Log.Debug("bob created");
-            }
-            else
+            if (!result.Succeeded)
             {
-                Log.Debug("bob already exists");
+                throw new Exception(result.Errors.First().Description);
             }
+            Log.Debug("lore created");
+        }
+        else
+        {
+            Log.Debug("lore already exists");
         }
     }
 }
