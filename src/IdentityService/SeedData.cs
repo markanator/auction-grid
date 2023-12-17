@@ -33,7 +33,7 @@ public class SeedData
                 Email = "Markambro@email.com",
                 EmailConfirmed = true,
             };
-            var result = userMgr.CreateAsync(mark, "Pass123!$%^").Result;
+            var result = userMgr.CreateAsync(mark, "Pass123!").Result;
             if (!result.Succeeded)
             {
                 throw new Exception(result.Errors.First().Description);
@@ -62,7 +62,7 @@ public class SeedData
                 Email = "LoreAmbro@email.com",
                 EmailConfirmed = true
             };
-            var result = userMgr.CreateAsync(lore, "Pass123$%^").Result;
+            var result = userMgr.CreateAsync(lore, "Pass123!").Result;
             if (!result.Succeeded)
             {
                 throw new Exception(result.Errors.First().Description);
