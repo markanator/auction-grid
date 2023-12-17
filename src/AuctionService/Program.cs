@@ -19,6 +19,13 @@ builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
 
 builder.Services.AddMassTransit(x =>
 {
+  x.AddEntityFrameworkOutbox<AuctionDbContext>(o =>
+  {
+    // every 10s, check for new messages to publish
+    o.QueryDelay = TimeSpan.FromSeconds(10);
+    o.UsePostgres();
+    o.UseBusOutbox();
+  });
   x.UsingRabbitMq((context, cfg) =>
   {
     // configures endpoints with defaults

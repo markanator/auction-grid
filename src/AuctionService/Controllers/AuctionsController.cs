@@ -7,6 +7,8 @@ using AuctionService.Dtos;
 using AuctionService.Entities;
 using AutoMapper;
 using AutoMapper.QueryableExtensions;
+using Contracts;
+using MassTransit;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -18,11 +20,13 @@ public class AuctionsController : ControllerBase
 {
     private readonly AuctionDbContext _context;
     private readonly IMapper _mapper;
+    private readonly IPublishEndpoint _publishEndpoint;
 
-    public AuctionsController(AuctionDbContext context, IMapper mapper)
+    public AuctionsController(AuctionDbContext context, IMapper mapper, IPublishEndpoint publishEndpoint)
     {
         _context = context;
         _mapper = mapper;
+        _publishEndpoint = publishEndpoint;
     }
 
     [HttpGet]
@@ -36,6 +40,7 @@ public class AuctionsController : ControllerBase
 
         return await query.ProjectTo<AuctionDto>(_mapper.ConfigurationProvider).ToListAsync();
     }
+
     [HttpGet("{id}")]
     public async Task<ActionResult<AuctionDto>> GetAuctionById(Guid id)
     {
@@ -53,16 +58,20 @@ public class AuctionsController : ControllerBase
     {
         var auction = _mapper.Map<Auction>(createAuctionDto);
         // TODO: add current user as seller
-        auction.Seller= "SELLER_TEST";
+        auction.Seller = "SELLER_TEST";
 
         _context.Auctions.Add(auction);
         var result = await _context.SaveChangesAsync() > 0;
-        return !result 
-          ? BadRequest("Could not save changes.") 
-          : CreatedAtAction(nameof(GetAuctionById), 
-              new { auction.Id }, 
-              _mapper.Map<AuctionDto>(auction)
-              );
+        // Happy path: publish AuctionCreated event
+        var newAuction = _mapper.Map<AuctionDto>(auction);
+        await _publishEndpoint.Publish(_mapper.Map<AuctionCreated>(newAuction));
+
+        if (!result)
+        {
+            return BadRequest("Could not save changes.");
+        }
+
+        return CreatedAtAction(nameof(GetAuctionById), new { auction.Id }, newAuction);
     }
 
     [HttpPut("{id}")]
@@ -70,7 +79,7 @@ public class AuctionsController : ControllerBase
     {
         var auction = await _context.Auctions
         .Include(a => a.Item)
-        .FirstOrDefaultAsync(x=> x.Id == id);
+        .FirstOrDefaultAsync(x => x.Id == id);
 
         if (auction is null) return NotFound();
         // TODO: check if current user is seller
@@ -79,10 +88,10 @@ public class AuctionsController : ControllerBase
         auction.Item.Color = updateAuctionDto.Color ?? auction.Item.Color;
         auction.Item.Mileage = updateAuctionDto.Mileage ?? auction.Item.Mileage;
         auction.Item.Year = updateAuctionDto.Year ?? auction.Item.Year;
-        
+
         var result = await _context.SaveChangesAsync() > 0;
-        return !result 
-          ? BadRequest("Could not save changes.") 
+        return !result
+          ? BadRequest("Could not save changes.")
           : Ok();
     }
 
@@ -97,11 +106,11 @@ public class AuctionsController : ControllerBase
         // basic protection against deleting live auctions
         // if (auction.Status is Status.Live) return BadRequest("Cannot delete live auction.");
         // if (auction.AuctionEnd >= DateTime.UtcNow) return BadRequest("Cannot delete auction that has not ended.");
-        
+
         _context.Auctions.Remove(auction);
         var result = await _context.SaveChangesAsync() > 0;
-        return !result 
-          ? BadRequest("Could not save changes.") 
+        return !result
+          ? BadRequest("Could not save changes.")
           : NoContent();
     }
 }
