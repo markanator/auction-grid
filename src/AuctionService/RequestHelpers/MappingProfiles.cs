@@ -19,7 +19,10 @@ public class MappingProfiles : Profile
     CreateMap<CreateAuctionDto, Auction>()
       .ForMember(d => d.Item, opt => opt.MapFrom(s => s));
     CreateMap<CreateAuctionDto, Item>();
+
     // MassTransit message mapping
     CreateMap<AuctionDto, AuctionCreated>();
+    CreateMap<Auction, AuctionUpdated>().IncludeMembers(x => x.Item);
+    CreateMap<Item, AuctionUpdated>();
   }
 }

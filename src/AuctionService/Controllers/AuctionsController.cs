@@ -89,10 +89,12 @@ public class AuctionsController : ControllerBase
         auction.Item.Mileage = updateAuctionDto.Mileage ?? auction.Item.Mileage;
         auction.Item.Year = updateAuctionDto.Year ?? auction.Item.Year;
 
+        await _publishEndpoint.Publish(_mapper.Map<AuctionUpdated>(auction));
+
         var result = await _context.SaveChangesAsync() > 0;
-        return !result
-          ? BadRequest("Could not save changes.")
-          : Ok();
+
+        if (result) return Ok();
+        return BadRequest("Problem saving changes.");
     }
 
     [HttpDelete("{id}")]
@@ -108,6 +110,8 @@ public class AuctionsController : ControllerBase
         // if (auction.AuctionEnd >= DateTime.UtcNow) return BadRequest("Cannot delete auction that has not ended.");
 
         _context.Auctions.Remove(auction);
+        await _publishEndpoint.Publish<AuctionDeleted>(new { Id = auction.Id });
+
         var result = await _context.SaveChangesAsync() > 0;
         return !result
           ? BadRequest("Could not save changes.")
