@@ -9,14 +9,20 @@ using MongoDB.Entities;
 using Polly;
 using Polly.Extensions.Http;
 using SearchService;
+using SearchService.Consumers;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllers();
+builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
 builder.Services.AddHttpClient<AuctionServiceHttpClient>().AddPolicyHandler(GetPolicy());
 builder.Services.AddMassTransit(x =>
 {
+  // automatically register consumers from this assembly
+  x.AddConsumersFromNamespaceContaining<AuctionCreatedConsumer>();
+  // prefix endpoint names with "search"
+  x.SetEndpointNameFormatter(new KebabCaseEndpointNameFormatter("search", false));
   x.UsingRabbitMq((context, cfg) =>
   {
     // configures endpoints with defaults

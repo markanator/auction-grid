@@ -4,6 +4,7 @@
  */
 using Microsoft.AspNetCore.Mvc;
 using MongoDB.Entities;
+using SearchService.Models;
 
 namespace SearchService;
 
@@ -22,7 +23,7 @@ public class SearchController : ControllerBase
     {
       query.Match(MongoDB.Entities.Search.Full, searchParams.searchTerm).SortByTextScore();
     }
-  // order by selection
+    // order by selection
     query = searchParams.OrderBy switch
     {
       "make" => query.Sort(x => x.Ascending(a => a.Make)),
@@ -52,7 +53,7 @@ public class SearchController : ControllerBase
     // paginate
     query.PageNumber(searchParams.PageNumber);
     query.PageSize(searchParams.PageSize);
-  
+
     // execute
     var result = await query.ExecuteAsync();
 
