@@ -2,7 +2,7 @@ export type Auction = {
   id: string;
   reservePrice: number;
   seller: string;
-  winner: string;
+  winner?: string;
   soldAmount: number;
   currentHighBid: number;
   createdAt: string;
@@ -15,4 +15,10 @@ export type Auction = {
   color: string;
   mileage: number;
   imageUrl: string;
+};
+
+export type PagedResult<T> = {
+  results: T[];
+  pageCount: number;
+  totalCount: number;
 };
