@@ -9,6 +9,7 @@ using AutoMapper;
 using AutoMapper.QueryableExtensions;
 using Contracts;
 using MassTransit;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -53,12 +54,13 @@ public class AuctionsController : ControllerBase
         return _mapper.Map<AuctionDto>(auction);
     }
 
+    [Authorize]
     [HttpPost]
     public async Task<ActionResult<AuctionDto>> CreateAuction(CreateAuctionDto createAuctionDto)
     {
         var auction = _mapper.Map<Auction>(createAuctionDto);
-        // TODO: add current user as seller
-        auction.Seller = "SELLER_TEST";
+        // will gives us the user's username
+        auction.Seller = User.Identity.Name;
 
         _context.Auctions.Add(auction);
         // Happy path: publish AuctionCreated event
@@ -74,6 +76,7 @@ public class AuctionsController : ControllerBase
         return CreatedAtAction(nameof(GetAuctionById), new { auction.Id }, newAuction);
     }
 
+    [Authorize]
     [HttpPut("{id}")]
     public async Task<ActionResult<AuctionDto>> UpdateAuction(Guid id, UpdateAuctionDto updateAuctionDto)
     {
@@ -82,7 +85,8 @@ public class AuctionsController : ControllerBase
         .FirstOrDefaultAsync(x => x.Id == id);
 
         if (auction is null) return NotFound();
-        // TODO: check if current user is seller
+        if (auction.Seller != User.Identity.Name) return Forbid();
+
         auction.Item.Make = updateAuctionDto.Make ?? auction.Item.Make;
         auction.Item.Model = updateAuctionDto.Model ?? auction.Item.Model;
         auction.Item.Color = updateAuctionDto.Color ?? auction.Item.Color;
@@ -97,6 +101,7 @@ public class AuctionsController : ControllerBase
         return BadRequest("Problem saving changes.");
     }
 
+    [Authorize]
     [HttpDelete("{id}")]
     public async Task<ActionResult> DeleteAuction(Guid id)
     {
@@ -105,6 +110,7 @@ public class AuctionsController : ControllerBase
             .FirstOrDefaultAsync(a => a.Id == id);
         if (auction is null) return NotFound();
         // TODO: check seller is username
+        if (auction.Seller != User.Identity.Name) return Forbid();
         // basic protection against deleting live auctions
         // if (auction.Status is Status.Live) return BadRequest("Cannot delete live auction.");
         // if (auction.AuctionEnd >= DateTime.UtcNow) return BadRequest("Cannot delete auction that has not ended.");
@@ -115,6 +121,6 @@ public class AuctionsController : ControllerBase
         var result = await _context.SaveChangesAsync() > 0;
         return !result
           ? BadRequest("Could not save changes.")
-          : NoContent();
+          : Ok();
     }
 }
