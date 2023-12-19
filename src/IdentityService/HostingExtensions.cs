@@ -20,7 +20,15 @@ internal static class HostingExtensions
         builder.Services.AddDbContext<ApplicationDbContext>(options =>
             options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-        builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
+        builder.Services.AddIdentity<ApplicationUser, IdentityRole>(ops =>
+        {
+            ops.Password.RequiredLength = 6;
+            ops.Password.RequireDigit = false;
+            ops.Password.RequireLowercase = false;
+            ops.Password.RequireNonAlphanumeric = false;
+            ops.Password.RequireUppercase = false;
+            ops.Password.RequireLowercase = false;
+        })
             .AddEntityFrameworkStores<ApplicationDbContext>()
             .AddDefaultTokenProviders();
 
