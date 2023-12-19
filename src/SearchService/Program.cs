@@ -30,6 +30,11 @@ builder.Services.AddMassTransit(x =>
       e.UseMessageRetry(r => r.Interval(3, 5));
       e.ConfigureConsumer<AuctionCreatedConsumer>(context);
     });
+    cfg.Host(builder.Configuration["RabbitMq:Host"], "/", host =>
+        {
+          host.Username(builder.Configuration.GetValue("RabbitMq:Username", "guest"));
+          host.Password(builder.Configuration.GetValue("RabbitMq:Password", "guest"));
+        });
     // configures endpoints with defaults
     cfg.ConfigureEndpoints(context);
   });
