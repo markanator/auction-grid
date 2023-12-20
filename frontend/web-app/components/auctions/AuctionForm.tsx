@@ -12,7 +12,7 @@ import Input from "../forms/Input";
 import DateInput from "../forms/DateInput";
 import { createAuction, updateAuction } from "~/app/_actions/auctionActions";
 
-const AddEditSchema = z.object({
+const AddSchema = z.object({
   make: z.string().min(1, "Required"),
   model: z.string().min(1, "Required"),
   color: z.string().min(1, "Required"),
@@ -22,6 +22,13 @@ const AddEditSchema = z.object({
   auctionEnd: z.coerce.date().min(new Date(), "Must be in the future"),
   imageUrl: z.string().min(1, "Required"),
 });
+const EditSchema = z.object({
+  make: z.string().min(1, "Required"),
+  model: z.string().min(1, "Required"),
+  color: z.string().min(1, "Required"),
+  year: z.coerce.number().min(1, "Required"),
+  mileage: z.coerce.number().min(1, "Required"),
+});
 
 type Props = {
   auction?: Auction;
@@ -30,6 +37,10 @@ type Props = {
 function AuctionForm({ auction }: Props) {
   const router = useRouter();
   const pathname = usePathname();
+
+  const isNewAuction = pathname === "/auctions/new";
+  const formSchema = isNewAuction ? AddSchema : EditSchema;
+
   const {
     control,
     handleSubmit,
@@ -37,7 +48,7 @@ function AuctionForm({ auction }: Props) {
     reset,
     formState: { isSubmitting, isValid },
   } = useForm({
-    resolver: zodResolver(AddEditSchema),
+    resolver: zodResolver(formSchema),
     mode: "onTouched",
   });
 
@@ -53,7 +64,7 @@ function AuctionForm({ auction }: Props) {
     try {
       let id = "";
       let res;
-      if (pathname === "/auctions/new") {
+      if (isNewAuction) {
         res = await createAuction(data);
         id = res.id;
       } else {
@@ -83,7 +94,7 @@ function AuctionForm({ auction }: Props) {
         <Input label="Mileage" name="mileage" control={control} type="number" />
       </div>
 
-      {pathname === "/auctions/new" && (
+      {isNewAuction && (
         <>
           <Input label="Image URL" name="imageUrl" control={control} />
 

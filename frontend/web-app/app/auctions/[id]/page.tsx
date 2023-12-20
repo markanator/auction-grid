@@ -4,6 +4,7 @@ import { getCurrentUser } from "~/app/_actions/authActions";
 import Heading from "~/components/Heading";
 import CarImage from "~/components/auctions/CarImage";
 import CountDownTimer from "~/components/auctions/CountDownTimer";
+import EditButton from "~/components/auctions/details/EditButton";
 import DetailedSpecs from "~/components/auctions/details/Specs";
 
 type Props = {
@@ -23,8 +24,7 @@ async function AuctionDetailsPage({ params }: Props) {
           <Heading title={`${auctionDetails.make} ${auctionDetails.model}`} />
           {user?.username === auctionDetails.seller && (
             <>
-              OWNER VIEWS
-              {/* <EditButton id={data.id} /> */}
+              <EditButton id={auctionDetails.id} />
               {/* <DeleteButton id={data.id} /> */}
             </>
           )}
