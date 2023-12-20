@@ -51,10 +51,26 @@ const filterButtons = [
 function Filters() {
   const pageSize = useParamsStore((state) => state.pageSize);
   const orderBy = useParamsStore((state) => state.orderBy);
+  const filterBy = useParamsStore((state) => state.filterBy);
   const setParams = useParamsStore((state) => state.setParams);
 
   return (
     <div className="flex justify-between items-center mb-4">
+      <div>
+        <span className="uppercase text-sm text-gray-500 mr-2">Filter by</span>
+        <Button.Group>
+          {filterButtons.map(({ label, icon: Icon, value }) => (
+            <Button
+              key={value}
+              onClick={() => setParams({ filterBy: value })}
+              color={`${filterBy === value ? "red" : "gray"}`}
+            >
+              <Icon className="mr-3 h-4 w-4" />
+              {label}
+            </Button>
+          ))}
+        </Button.Group>
+      </div>
       <div>
         <span className="uppercase text-sm text-gray-500 mr-2">Order by</span>
         <Button.Group>
