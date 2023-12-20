@@ -1,16 +1,17 @@
 import React from "react";
-import { CarFront } from "lucide-react";
 import SearchInput from "./SearchInput";
 import Logo from "./Logo";
+import LoginButton from "./Login";
+import { getCurrentUser } from "~/app/actions/authActions";
+import UserNav from "./UserNav";
 
-function Navbar() {
+async function Navbar() {
+  const user = await getCurrentUser();
   return (
     <header className="sticky top-0 z-50 flex justify-between bg-white p-5 items-center text-gray-800 shadow-md">
       <Logo />
-      <div className="w-max">
-        <SearchInput />
-      </div>
-      <div>Login</div>
+      <SearchInput />
+      {user ? <UserNav user={user} /> : <LoginButton />}
     </header>
   );
 }
