@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import { Auction, PagedResult } from "~/types";
 import AuctionCard from "./AuctionCard";
 import AppPagination from "../AppPagination";
-import { getListings } from "~/app/actions/auctionActions";
+import { getListings } from "~/app/_actions/auctionActions";
 import Filters from "./Filters";
 import { useParamsStore } from "~/hooks/useParamsStore";
 import { shallow } from "zustand/shallow";
