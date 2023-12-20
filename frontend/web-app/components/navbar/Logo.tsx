@@ -18,7 +18,7 @@ function Logo() {
   return (
     <div
       onClick={handleReset}
-      className="flex items-center gap-2 text-3xl font-semibold text-red-500"
+      className="flex items-center gap-2 text-3xl font-semibold text-red-500 cursor-pointer"
     >
       <CarFront />
       <div>Car Auctions</div>
