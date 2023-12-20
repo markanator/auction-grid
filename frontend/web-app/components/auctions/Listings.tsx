@@ -1,27 +1,58 @@
-import React from "react";
+"use client";
+import React, { useEffect, useState } from "react";
 import { Auction, PagedResult } from "~/types";
 import AuctionCard from "./AuctionCard";
+import AppPagination from "../AppPagination";
+import { getListings } from "~/app/actions/auctionActions";
+import Filters from "./Filters";
+import { useParamsStore } from "~/hooks/useParamsStore";
+import { shallow } from "zustand/shallow";
+import qs from "query-string";
 
 type Props = {};
 
-async function getListings(): Promise<PagedResult<Auction>> {
-  const res = await fetch("http://localhost:6001/search");
-  if (!res.ok) {
-    throw new Error("Failed to fetch listings");
-  }
-  const data = await res.json();
-  return data;
-}
+function Listings({}: Props) {
+  const [data, setData] = useState<PagedResult<Auction>>();
+  const params = useParamsStore(
+    (state) => ({
+      pageNumber: state.pageNumber,
+      pageSize: state.pageSize,
+      searchTerm: state.searchTerm,
+    }),
+    shallow
+  );
+  const setParams = useParamsStore((state) => state.setParams);
+  const url = qs.stringifyUrl({ url: "", query: params });
 
-async function Listings({}: Props) {
-  const data = await getListings();
+  const setCurrentPage = (page: number) => {
+    setParams({ pageNumber: page });
+  };
+
+  useEffect(() => {
+    getListings(url).then((res) => {
+      setData(res);
+    });
+  }, [url]);
+
+  if (!data) return <div>Loading...</div>;
+
   return (
-    <div className="grid grid-cols-4 gap-6">
-      {!!data?.results?.length &&
-        data.results?.map((listing) => (
-          <AuctionCard key={listing.id} auction={listing} />
-        ))}
-    </div>
+    <>
+      <Filters />
+      <div className="grid grid-cols-4 gap-6">
+        {!!data?.results?.length &&
+          data?.results?.map((listing) => (
+            <AuctionCard key={listing.id} auction={listing} />
+          ))}
+      </div>
+      <div className="flex justify-center mt-4">
+        <AppPagination
+          currentPage={params.pageNumber}
+          totalPages={data.pageCount}
+          onPageChange={setCurrentPage}
+        />
+      </div>
+    </>
   );
 }
 
