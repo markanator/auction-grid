@@ -26,19 +26,17 @@ public class SearchController : ControllerBase
     // order by selection
     query = searchParams.OrderBy switch
     {
-      "make" => query.Sort(x => x.Ascending(a => a.Make)),
+      "make" => query.Sort(x => x.Ascending(a => a.Make)).Sort(x => x.Ascending(a => a.Model)),
       "new" => query.Sort(x => x.Descending(a => a.CreatedAt)),
-      "year" => query.Sort(x => x.Ascending(a => a.Year)),
-      // Default, sort by auction end soonest
-      _ => query.Sort(x => x.Ascending(a => a.AuctionEnd)),
+      _ => query.Sort(x => x.Ascending(a => a.AuctionEnd))
     };
     // filter by selection
     query = searchParams.FilterBy switch
     {
-      "finished" => query.Match(a => a.AuctionEnd < DateTime.UtcNow),
-      "endingSoon" => query.Match(a => a.AuctionEnd < DateTime.UtcNow.AddHours(6) &&
-        a.AuctionEnd > DateTime.UtcNow),
-      _ => query.Match(a => a.AuctionEnd > DateTime.UtcNow),
+      "finished" => query.Match(x => x.AuctionEnd < DateTime.UtcNow),
+      "endingSoon" => query.Match(x => x.AuctionEnd < DateTime.UtcNow.AddHours(6)
+          && x.AuctionEnd > DateTime.UtcNow),
+      _ => query.Match(x => x.AuctionEnd > DateTime.UtcNow)
     };
     // filter by seller
     if (!string.IsNullOrEmpty(searchParams.Seller))
