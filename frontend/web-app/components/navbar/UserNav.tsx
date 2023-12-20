@@ -39,7 +39,7 @@ function UserNav({ user }: Props) {
       </Dropdown.Item>
       {/* @ts-expect-error */}
       <Dropdown.Item icon={Car}>
-        <Link href="/auctions/create">Sell my car</Link>
+        <Link href="/auctions/new">Sell my car</Link>
       </Dropdown.Item>
       {/* @ts-expect-error */}
       <Dropdown.Item icon={Settings}>
