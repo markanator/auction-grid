@@ -1,5 +1,5 @@
 import React from "react";
-import { getSession, getAppToken } from "../actions/authActions";
+import { getSession, getAppToken } from "../_actions/authActions";
 import Heading from "~/components/Heading";
 import AuthTest from "./AuthTest";
 

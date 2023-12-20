@@ -2,7 +2,7 @@ import React from "react";
 import SearchInput from "./SearchInput";
 import Logo from "./Logo";
 import LoginButton from "./Login";
-import { getCurrentUser } from "~/app/actions/authActions";
+import { getCurrentUser } from "~/app/_actions/authActions";
 import UserNav from "./UserNav";
 
 async function Navbar() {
