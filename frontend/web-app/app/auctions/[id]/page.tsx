@@ -4,6 +4,7 @@ import { getCurrentUser } from "~/app/_actions/authActions";
 import Heading from "~/components/Heading";
 import CarImage from "~/components/auctions/CarImage";
 import CountDownTimer from "~/components/auctions/CountDownTimer";
+import DeleteButton from "~/components/auctions/details/DeleteButton";
 import EditButton from "~/components/auctions/details/EditButton";
 import DetailedSpecs from "~/components/auctions/details/Specs";
 
@@ -25,7 +26,7 @@ async function AuctionDetailsPage({ params }: Props) {
           {user?.username === auctionDetails.seller && (
             <>
               <EditButton id={auctionDetails.id} />
-              {/* <DeleteButton id={data.id} /> */}
+              <DeleteButton id={auctionDetails.id} />
             </>
           )}
         </div>
