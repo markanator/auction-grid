@@ -8,6 +8,7 @@ import Filters from "./Filters";
 import { useParamsStore } from "~/hooks/useParamsStore";
 import { shallow } from "zustand/shallow";
 import qs from "query-string";
+import EmptyFilter from "../EmptyFilterResults";
 
 type Props = {};
 
@@ -41,19 +42,25 @@ function Listings({}: Props) {
   return (
     <>
       <Filters />
-      <div className="grid grid-cols-4 gap-6">
-        {!!data?.results?.length &&
-          data?.results?.map((listing) => (
-            <AuctionCard key={listing.id} auction={listing} />
-          ))}
-      </div>
-      <div className="flex justify-center mt-4">
-        <AppPagination
-          currentPage={params.pageNumber}
-          totalPages={data.pageCount}
-          onPageChange={setCurrentPage}
-        />
-      </div>
+      {data.totalCount === 0 ? (
+        <EmptyFilter showReset />
+      ) : (
+        <>
+          <div className="grid grid-cols-4 gap-6">
+            {!!data?.results?.length &&
+              data?.results?.map((listing) => (
+                <AuctionCard key={listing.id} auction={listing} />
+              ))}
+          </div>
+          <div className="flex justify-center mt-4">
+            <AppPagination
+              currentPage={params.pageNumber}
+              totalPages={data.pageCount}
+              onPageChange={setCurrentPage}
+            />
+          </div>
+        </>
+      )}
     </>
   );
 }
