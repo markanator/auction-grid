@@ -11,16 +11,18 @@ public class AuctionCreatedFaultConsumer : IConsumer<Fault<AuctionCreated>>
 {
   public async Task Consume(ConsumeContext<Fault<AuctionCreated>> context)
   {
-    Console.WriteLine("---> Consuming faulty created auction event");
+    Console.WriteLine("--> Consuming faulty creation");
+
     var exception = context.Message.Exceptions.First();
-    if (exception.ExceptionType is "System.ArgumentException")
+
+    if (exception.ExceptionType == "System.ArgumentException")
     {
-      context.Message.Message.Model = "Foobar";
+      context.Message.Message.Model = "FooBar";
       await context.Publish(context.Message.Message);
     }
     else
     {
-      Console.WriteLine($"---> Exception: {exception.Message}");
+      Console.WriteLine("Not an argument exception - update error dashboard somewhere");
     }
   }
 }

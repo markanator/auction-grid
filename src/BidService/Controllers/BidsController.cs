@@ -1,9 +1,9 @@
 ﻿// using AutoMapper;
 // using Contracts;
 using AutoMapper;
+using Contracts;
 using MassTransit;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using MongoDB.Entities;
 
@@ -14,11 +14,14 @@ namespace BidService;
 public class BidsController : ControllerBase
 {
   private readonly IMapper _mapper;
+  private readonly IPublishEndpoint _publishEndpoint;
 
-  public BidsController(IMapper mapper)
+  public BidsController(IMapper mapper, IPublishEndpoint publishEndpoint)
   {
     _mapper = mapper;
+    _publishEndpoint = publishEndpoint;
   }
+
   [Authorize]
   [HttpPost]
   public async Task<ActionResult<BidDto>> PlaceBid(string auctionId, int amount)
@@ -27,7 +30,7 @@ public class BidsController : ControllerBase
 
     if (auction == null)
     {
-      // TODO: fix me
+      // TODO: add grpc
       return NotFound();
     }
 
@@ -69,6 +72,8 @@ public class BidsController : ControllerBase
 
     await DB.SaveAsync(bid);
 
+    await _publishEndpoint.Publish(_mapper.Map<BidPlaced>(bid));
+
     return Ok(_mapper.Map<BidDto>(bid));
   }
 
@@ -76,9 +81,9 @@ public class BidsController : ControllerBase
   public async Task<ActionResult<List<BidDto>>> GetBidsForAuction(string auctionId)
   {
     var bids = await DB.Find<Bid>()
-        .Match(a => a.AuctionId == auctionId)
-        .Sort(b => b.Descending(a => a.BidTime))
-        .ExecuteAsync();
+            .Match(a => a.AuctionId == auctionId)
+            .Sort(b => b.Descending(a => a.BidTime))
+            .ExecuteAsync();
 
     return bids.Select(_mapper.Map<BidDto>).ToList();
   }

@@ -20,8 +20,7 @@ public class AuctionCreatedConsumer : IConsumer<AuctionCreated>
   }
   public async Task Consume(ConsumeContext<AuctionCreated> context)
   {
-    Console.WriteLine("---> AuctionCreatedConsumer: " + context.Message.Id);
-    // create item
+    Console.WriteLine("--> Consuming auction created: " + context.Message.Id);
     var item = _mapper.Map<Item>(context.Message);
     await item.SaveAsync();
   }
