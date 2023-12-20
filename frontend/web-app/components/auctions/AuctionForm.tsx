@@ -5,10 +5,12 @@ import { Button } from "flowbite-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FieldValues, useForm } from "react-hook-form";
 import { usePathname, useRouter } from "next/navigation";
+import { toast } from "react-hot-toast";
 import { z } from "zod";
 import { Auction } from "~/types";
 import Input from "../forms/Input";
 import DateInput from "../forms/DateInput";
+import { createAuction, updateAuction } from "~/app/_actions/auctionActions";
 
 const AddEditSchema = z.object({
   make: z.string().min(1, "Required"),
@@ -47,8 +49,27 @@ function AuctionForm({ auction }: Props) {
     setFocus("make");
   }, [setFocus, reset, auction]);
 
-  const handleAddEditForm = handleSubmit((data) => {
-    console.log("FORM DATA:: ", data);
+  const handleAddEditForm = handleSubmit(async (data) => {
+    try {
+      let id = "";
+      let res;
+      if (pathname === "/auctions/new") {
+        res = await createAuction(data);
+        id = res.id;
+      } else {
+        if (auction) {
+          res = await updateAuction(data, auction.id);
+          id = auction.id;
+        }
+      }
+      if (res.error) {
+        throw res.error;
+      }
+      toast.success("Auction saved successfully");
+      router.push(`/auctions/${id}`);
+    } catch (error: any) {
+      toast.error(error.status + " " + error.message);
+    }
   });
 
   return (
