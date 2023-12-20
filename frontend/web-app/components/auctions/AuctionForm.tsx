@@ -3,7 +3,7 @@
 import React, { useEffect } from "react";
 import { Button } from "flowbite-react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { FieldValues, useForm } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { usePathname, useRouter } from "next/navigation";
 import { toast } from "react-hot-toast";
 import { z } from "zod";
