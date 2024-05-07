@@ -17,7 +17,6 @@ public class AuctionFinishedConsumer : IConsumer<AuctionFinished>
   {
     Console.WriteLine("--> Consuming auction finished");
 
-    // BID service is in charge of checking if the auction is finished
     var auction = await _dbContext.Auctions.FindAsync(Guid.Parse(context.Message.AuctionId));
 
     if (context.Message.ItemSold)

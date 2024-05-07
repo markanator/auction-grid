@@ -2,7 +2,7 @@
  *   Copyright (c) 2023 Mark Ambrocio <wowmarkambro@gmail.com>
  *   All rights reserved.
  */
-using AuctionService.Consumers;
+using AuctionService;
 using AuctionService.Data;
 using MassTransit;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -18,27 +18,29 @@ builder.Services.AddDbContext<AuctionDbContext>(options =>
   );
 // Add AutoMapper
 builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
-
 builder.Services.AddMassTransit(x =>
 {
   x.AddEntityFrameworkOutbox<AuctionDbContext>(o =>
   {
-    // every 10s, check for new messages to publish
     o.QueryDelay = TimeSpan.FromSeconds(10);
+
     o.UsePostgres();
     o.UseBusOutbox();
   });
 
   x.AddConsumersFromNamespaceContaining<AuctionCreatedFaultConsumer>();
+
   x.SetEndpointNameFormatter(new KebabCaseEndpointNameFormatter("auction", false));
+
   x.UsingRabbitMq((context, cfg) =>
   {
+
     cfg.Host(builder.Configuration["RabbitMq:Host"], "/", host =>
-    {
-      host.Username(builder.Configuration.GetValue("RabbitMq:Username", "guest"));
-      host.Password(builder.Configuration.GetValue("RabbitMq:Password", "guest"));
-    });
-    // configures endpoints with defaults
+      {
+        host.Username(builder.Configuration.GetValue("RabbitMq:Username", "guest"));
+        host.Password(builder.Configuration.GetValue("RabbitMq:Password", "guest"));
+      });
+
     cfg.ConfigureEndpoints(context);
   });
 });

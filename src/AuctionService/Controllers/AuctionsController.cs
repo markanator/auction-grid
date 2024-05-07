@@ -109,14 +109,14 @@ public class AuctionsController : ControllerBase
             .Include(a => a.Item)
             .FirstOrDefaultAsync(a => a.Id == id);
         if (auction is null) return NotFound();
-        // TODO: check seller is username
+
         if (auction.Seller != User.Identity.Name) return Forbid();
         // basic protection against deleting live auctions
-        // if (auction.Status is Status.Live) return BadRequest("Cannot delete live auction.");
-        // if (auction.AuctionEnd >= DateTime.UtcNow) return BadRequest("Cannot delete auction that has not ended.");
+        if (auction.Status is Status.Live) return BadRequest("Cannot delete live auction.");
+        if (auction.AuctionEnd >= DateTime.UtcNow) return BadRequest("Cannot delete auction that has not ended.");
 
         _context.Auctions.Remove(auction);
-        await _publishEndpoint.Publish<AuctionDeleted>(new { Id = auction.Id });
+        await _publishEndpoint.Publish<AuctionDeleted>(new { Id = auction.Id.ToString() });
 
         var result = await _context.SaveChangesAsync() > 0;
         return !result
