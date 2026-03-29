@@ -11,31 +11,31 @@
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
     "flowbite-react": "^0.12.17",
-    "lucide-react": "^0.577.0",
-    "next": "16.1.7",
+    "lucide-react": "^1.7.0",
+    "next": "16.2.1",
     "next-auth": "^4.24.13",
     "query-string": "^9.3.1",
     "react": "^19.2.4",
     "react-countdown": "^2.3.6",
     "react-datepicker": "^9.1.0",
     "react-dom": "^19.2.4",
-    "react-hook-form": "^7.71.2",
+    "react-hook-form": "^7.72.0",
     "react-hot-toast": "^2.6.0",
     "zod": "^4.3.6",
-    "zustand": "^5.0.11"
+    "zustand": "^5.0.12"
   },
   "devDependencies": {
     "@tailwindcss/aspect-ratio": "^0.4.2",
-    "@types/node": "^25.3.5",
+    "@types/node": "^25.5.0",
     "@types/react": "^19.2.14",
     "@types/react-datepicker": "^7.0.0",
     "@types/react-dom": "^19.2.3",
     "autoprefixer": "^10.4.27",
-    "eslint": "^10.0.3",
-    "eslint-config-next": "16.1.6",
+    "eslint": "^10.1.0",
+    "eslint-config-next": "16.2.1",
     "postcss": "^8.5.8",
-    "tailwindcss": "^4.2.1",
-    "typescript": "^5.9.3"
+    "tailwindcss": "^4.2.2",
+    "typescript": "^6.0.2"
   },
   "packageManager": "pnpm@10.28.1"
 }
