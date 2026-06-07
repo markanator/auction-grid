@@ -21,12 +21,12 @@ export async function getCurrentUser() {
 }
 
 export async function getAppToken() {
+  const headersList = await headers();
+  const cookieStore = await cookies();
   const req = {
-    headers: Object.fromEntries(headers() as Headers),
+    headers: Object.fromEntries(headersList),
     cookies: Object.fromEntries(
-      cookies()
-        .getAll()
-        .map((c) => [c.name, c.value])
+      cookieStore.getAll().map((c) => [c.name, c.value])
     ),
   } as NextApiRequest;
 
