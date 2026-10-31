@@ -1,21 +1,31 @@
-import { Label, TextInput } from "flowbite-react";
+import { HelperText, Label, TextInput } from "flowbite-react";
 import React from "react";
-import { UseControllerProps, useController } from "react-hook-form";
+import {
+  FieldPath,
+  FieldValues,
+  UseControllerProps,
+  useController,
+} from "react-hook-form";
 
-type Props = {
+type Props<TFieldValues extends FieldValues, TTransformed> = {
   label: string;
   type?: string;
   showLabel?: boolean;
-} & UseControllerProps;
+} & UseControllerProps<TFieldValues, FieldPath<TFieldValues>, TTransformed>;
 
-function Input(props: Props) {
-  const { fieldState, field } = useController({ ...props, defaultValue: "" });
+function Input<TFieldValues extends FieldValues, TTransformed = TFieldValues>(
+  props: Props<TFieldValues, TTransformed>,
+) {
+  const { fieldState, field } = useController({
+    ...props,
+    defaultValue: "" as any,
+  });
 
   return (
     <div className="mb-3">
       {props.showLabel && (
         <div className="mb-2 block">
-          <Label htmlFor={field.name} value={props.label} />
+          <Label htmlFor={field.name}>{props.label}</Label>
         </div>
       )}
       <TextInput
@@ -24,10 +34,16 @@ function Input(props: Props) {
         type={props.type || "text"}
         placeholder={props.label}
         color={
-          fieldState.error ? "failure" : !fieldState.isDirty ? "" : "success"
+          fieldState.error
+            ? "failure"
+            : !fieldState.isDirty
+              ? "gray"
+              : "success"
         }
-        helperText={fieldState.error?.message}
       />
+      {fieldState.error && (
+        <HelperText color="failure">{fieldState.error.message}</HelperText>
+      )}
     </div>
   );
 }

@@ -12,7 +12,7 @@ type Props = {
 function AuctionCard({ auction }: Props) {
   return (
     <Link href={`/auctions/${auction.id}`} className="group">
-      <div className="w-full bg-gray-200 aspect-w-16 aspect-h-10 rounded-lg overflow-hidden">
+      <div className="w-full bg-gray-200 relative aspect-[16/10] *:absolute *:inset-0 *:h-full *:w-full rounded-lg overflow-hidden">
         <div>
           <CarImage imageUrl={auction?.imageUrl} />
           <div className="absolute bottom-2 left-2">

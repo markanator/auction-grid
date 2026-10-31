@@ -1,34 +1,51 @@
 import React from "react";
-import { UseControllerProps, useController } from "react-hook-form";
-import DatePicker, { ReactDatePickerProps } from "react-datepicker";
+import {
+  FieldPath,
+  FieldValues,
+  UseControllerProps,
+  useController,
+} from "react-hook-form";
+import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 
-type Props = {
+type Props<TFieldValues extends FieldValues, TTransformed> = {
   label: string;
-  type?: string;
-  showLabel?: boolean;
-} & UseControllerProps &
-  Partial<ReactDatePickerProps>;
+  dateFormat?: string;
+  showTimeSelect?: boolean;
+} & UseControllerProps<TFieldValues, FieldPath<TFieldValues>, TTransformed>;
 
-export default function DateInput(props: Props) {
-  const { fieldState, field } = useController({ ...props, defaultValue: "" });
+export default function DateInput<
+  TFieldValues extends FieldValues,
+  TTransformed = TFieldValues,
+>({
+  label,
+  dateFormat,
+  showTimeSelect,
+  ...controllerProps
+}: Props<TFieldValues, TTransformed>) {
+  const { fieldState, field } = useController({
+    ...controllerProps,
+    defaultValue: "" as any,
+  });
 
   return (
     <div className="block">
       <DatePicker
-        {...props}
-        {...field}
-        onChange={(value) => field.onChange(value)}
+        name={field.name}
+        onBlur={field.onBlur}
+        onChange={(value: Date | null) => field.onChange(value)}
         selected={field.value}
-        placeholderText={props.label}
+        placeholderText={label}
+        dateFormat={dateFormat}
+        showTimeSelect={showTimeSelect}
         className={`
                         rounded-lg w-full flex flex-col
                         ${
                           fieldState.error
                             ? "bg-red-50 border-red-500 text-red-900"
                             : !fieldState.invalid && fieldState.isDirty
-                            ? "bg-green-50 border-green-500 text-green-900"
-                            : ""
+                              ? "bg-green-50 border-green-500 text-green-900"
+                              : ""
                         }
                     `}
       />

@@ -1,9 +1,9 @@
 "use client";
 
 import React, { useEffect } from "react";
-import { Button } from "flowbite-react";
+import { Button, Spinner } from "flowbite-react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { Resolver, useForm } from "react-hook-form";
 import { usePathname, useRouter } from "next/navigation";
 import { toast } from "react-hot-toast";
 import { z } from "zod";
@@ -30,6 +30,9 @@ const EditSchema = z.object({
   mileage: z.coerce.number().min(1, "Required"),
 });
 
+type FormInput = z.input<typeof AddSchema>;
+type FormOutput = z.output<typeof AddSchema>;
+
 type Props = {
   auction?: Auction;
 };
@@ -47,8 +50,13 @@ function AuctionForm({ auction }: Props) {
     setFocus,
     reset,
     formState: { isSubmitting, isValid },
-  } = useForm({
-    resolver: zodResolver(formSchema),
+  } = useForm<FormInput, unknown, FormOutput>({
+    // The edit schema is a subset of the add schema; the extra fields are only rendered for new auctions.
+    resolver: zodResolver(formSchema) as unknown as Resolver<
+      FormInput,
+      unknown,
+      FormOutput
+    >,
     mode: "onTouched",
   });
 
@@ -121,12 +129,12 @@ function AuctionForm({ auction }: Props) {
           Cancel
         </Button>
         <Button
-          isProcessing={isSubmitting}
-          disabled={!isValid}
+          disabled={!isValid || isSubmitting}
           type="submit"
           outline
           color="success"
         >
+          {isSubmitting && <Spinner size="sm" className="mr-2" />}
           Submit
         </Button>
       </div>

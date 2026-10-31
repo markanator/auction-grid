@@ -2,7 +2,7 @@
 import React from "react";
 import { User } from "next-auth";
 import { signOut } from "next-auth/react";
-import { Dropdown } from "flowbite-react";
+import { Dropdown, DropdownDivider, DropdownItem } from "flowbite-react";
 import { Car, Files, LogOut, Settings, Trophy } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useParamsStore } from "~/hooks/useParamsStore";
@@ -29,30 +29,25 @@ function UserNav({ user }: Props) {
 
   return (
     <Dropdown inline label={`Welcome ${user.name}`}>
-      {/* @ts-expect-error */}
-      <Dropdown.Item icon={Files} onClick={setSeller}>
+      <DropdownItem icon={Files} onClick={setSeller}>
         My Auctions
-      </Dropdown.Item>
-      {/* @ts-expect-error */}
-      <Dropdown.Item icon={Trophy} onClick={setWinner}>
+      </DropdownItem>
+      <DropdownItem icon={Trophy} onClick={setWinner}>
         Auctions won
-      </Dropdown.Item>
-      {/* @ts-expect-error */}
-      <Dropdown.Item icon={Car}>
+      </DropdownItem>
+      <DropdownItem icon={Car}>
         <Link href="/auctions/new">Sell my car</Link>
-      </Dropdown.Item>
-      {/* @ts-expect-error */}
-      <Dropdown.Item icon={Settings}>
+      </DropdownItem>
+      <DropdownItem icon={Settings}>
         <Link href="/session">Session (dev only)</Link>
-      </Dropdown.Item>
-      <Dropdown.Divider />
-      <Dropdown.Item
-        // @ts-expect-error
+      </DropdownItem>
+      <DropdownDivider />
+      <DropdownItem
         icon={LogOut}
         onClick={() => signOut({ callbackUrl: "/" })}
       >
         Sign out
-      </Dropdown.Item>
+      </DropdownItem>
     </Dropdown>
   );
 }
