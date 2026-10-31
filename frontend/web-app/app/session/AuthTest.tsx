@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Button } from "flowbite-react";
+import { Button, Spinner } from "flowbite-react";
 import { updateAuctionTest } from "../_actions/auctionActions";
 
 export default function AuthTest() {
@@ -18,7 +18,8 @@ export default function AuthTest() {
 
   return (
     <div className="flex items-center gap-4">
-      <Button outline isProcessing={loading} onClick={handleMockUpdate}>
+      <Button outline disabled={loading} onClick={handleMockUpdate}>
+        {loading && <Spinner size="sm" className="mr-2" />}
         Test auth
       </Button>
       <div>{JSON.stringify(result, null, 2)}</div>

@@ -36,7 +36,6 @@ export default function SearchInput() {
         type="text"
         placeholder="Search for cars by make, model or color"
         className="w-full"
-        // @ts-expect-error
         icon={Search}
       />
     </div>

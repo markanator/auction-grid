@@ -38,7 +38,7 @@ async function AuctionDetailsPage({ params }: Props) {
       </div>
 
       <div className="grid grid-cols-2 gap-6 mt-3">
-        <div className="w-full bg-gray-200 aspect-h-10 aspect-w-16 rounded-lg overflow-hidden">
+        <div className="w-full bg-gray-200 relative aspect-[16/10] *:absolute *:inset-0 *:h-full *:w-full rounded-lg overflow-hidden">
           <CarImage imageUrl={auctionDetails.imageUrl} />
         </div>
 

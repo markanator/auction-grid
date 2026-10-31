@@ -1,7 +1,7 @@
 "use client";
 
 import { deleteAuction } from "~/app/_actions/auctionActions";
-import { Button } from "flowbite-react";
+import { Button, Spinner } from "flowbite-react";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { toast } from "react-hot-toast";
@@ -29,7 +29,8 @@ export default function DeleteButton({ id }: Props) {
   }
 
   return (
-    <Button color="failure" size="xs" isProcessing={loading} onClick={doDelete}>
+    <Button color="red" size="xs" disabled={loading} onClick={doDelete}>
+      {loading && <Spinner size="xs" className="mr-1" />}
       <Trash2 size={14} className="mr-1" />
       Delete
     </Button>
