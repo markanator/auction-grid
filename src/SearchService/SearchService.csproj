@@ -9,7 +9,6 @@
     <PackageReference Include="AutoMapper" Version="17.0.0" />
     <PackageReference Include="MeiliSearch" Version="0.20.0" />
     <PackageReference Include="Microsoft.Extensions.Http.Polly" Version="10.0.15" />
-    <!-- Pin patched transitive deps of MongoDB.Driver (GHSA-6c8g-7p36-r338, GHSA-pggp-6c3x-2xmx) -->
     <PackageReference Include="WolverineFx" Version="6.64.0" />
     <PackageReference Include="WolverineFx.RabbitMQ" Version="6.64.0" />
     <PackageReference Include="WolverineFx.RuntimeCompilation" Version="6.64.0" />
