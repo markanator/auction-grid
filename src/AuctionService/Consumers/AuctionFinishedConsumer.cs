@@ -6,28 +6,28 @@ namespace AuctionService;
 
 public class AuctionFinishedConsumer : IConsumer<AuctionFinished>
 {
-  private readonly AuctionDbContext _dbContext;
+    private readonly AuctionDbContext _dbContext;
 
-  public AuctionFinishedConsumer(AuctionDbContext dbContext)
-  {
-    _dbContext = dbContext;
-  }
-
-  public async Task Consume(ConsumeContext<AuctionFinished> context)
-  {
-    Console.WriteLine("--> Consuming auction finished");
-
-    var auction = await _dbContext.Auctions.FindAsync(Guid.Parse(context.Message.AuctionId));
-
-    if (context.Message.ItemSold)
+    public AuctionFinishedConsumer(AuctionDbContext dbContext)
     {
-      auction.Winner = context.Message.Winner;
-      auction.SoldAmount = context.Message.Amount;
+        _dbContext = dbContext;
     }
 
-    auction.Status = auction.SoldAmount > auction.ReservePrice
-        ? Status.Finished : Status.ReserveNotMet;
+    public async Task Consume(ConsumeContext<AuctionFinished> context)
+    {
+        Console.WriteLine("--> Consuming auction finished");
 
-    await _dbContext.SaveChangesAsync();
-  }
+        var auction = await _dbContext.Auctions.FindAsync(Guid.Parse(context.Message.AuctionId));
+
+        if (context.Message.ItemSold)
+        {
+            auction.Winner = context.Message.Winner;
+            auction.SoldAmount = context.Message.Amount;
+        }
+
+        auction.Status = auction.SoldAmount > auction.ReservePrice
+            ? Status.Finished : Status.ReserveNotMet;
+
+        await _dbContext.SaveChangesAsync();
+    }
 }

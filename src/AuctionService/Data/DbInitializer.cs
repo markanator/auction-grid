@@ -9,21 +9,24 @@ namespace AuctionService.Data;
 
 public class DbInitializer
 {
-  public static void InitDb(WebApplication app) {
-    // temporary use of scope to get the db context
-    using var scope = app.Services.CreateScope();
-    SeedData(scope.ServiceProvider.GetRequiredService<AuctionDbContext>());
-  }
-
-  private static void SeedData(AuctionDbContext context) {
-    context.Database.Migrate();
-
-    if (context.Auctions.Any()) {
-        Console.WriteLine("Auctions already exist");
-        return;
+    public static void InitDb(WebApplication app)
+    {
+        // temporary use of scope to get the db context
+        using var scope = app.Services.CreateScope();
+        SeedData(scope.ServiceProvider.GetRequiredService<AuctionDbContext>());
     }
 
-    var auctions = new List<Auction>(){
+    private static void SeedData(AuctionDbContext context)
+    {
+        context.Database.Migrate();
+
+        if (context.Auctions.Any())
+        {
+            Console.WriteLine("Auctions already exist");
+            return;
+        }
+
+        var auctions = new List<Auction>(){
       	    // 1 Ford GT
             new Auction
             {
@@ -204,7 +207,7 @@ public class DbInitializer
             }
     };
 
-    context.AddRange(auctions);
-    context.SaveChanges();
-  }
+        context.AddRange(auctions);
+        context.SaveChanges();
+    }
 }
