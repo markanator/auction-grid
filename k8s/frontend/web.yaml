@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: web-app }
+  template:
+    metadata:
+      labels: { app: web-app }
+    spec:
+      containers:
+        - name: web-app
+          image: auction-registry:5000/web-app:latest
+          imagePullPolicy: Always
+          ports: [{ containerPort: 3000 }]
+          env:
+            # Browser-facing URLs (the browser runs on your machine, not in the cluster)
+            - { name: NEXTAUTH_URL, value: "http://localhost:3000" }
+            - { name: ID_URL, value: "http://localhost:5001" }
+            # In-cluster URLs used by the Next.js server
+            - { name: ID_URL_INTERNAL, value: "http://identity-svc" }
+            # Must equal the IssuerUri IdentityService sets in the Docker environment
+            - { name: ID_ISSUER, value: "identity-svc" }
+            - { name: API_URL, value: "http://gateway-svc/" }
+            - name: CLIENT_SECRET
+              valueFrom: { secretKeyRef: { name: web-secrets, key: client-secret } }
+            - name: NEXTAUTH_SECRET
+              valueFrom: { secretKeyRef: { name: web-secrets, key: nextauth-secret } }
+          readinessProbe:
+            tcpSocket: { port: 3000 }
+            initialDelaySeconds: 3
+            periodSeconds: 5
+            failureThreshold: 30
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-app
+spec:
+  selector: { app: web-app }
+  ports:
+    - { port: 80, targetPort: 3000 }
+---
+# Exposes the UI on localhost:3000 (the identity client's redirect URI is http://localhost:3000)
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-app-lb
+spec:
+  type: LoadBalancer
+  selector: { app: web-app }
+  ports:
+    - { port: 3000, targetPort: 3000 }

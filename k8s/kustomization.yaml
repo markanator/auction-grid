@@ -1,14 +1,6 @@
+# Everything. For the backend only, apply ./backend instead (see deploy.sh --backend-only).
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-namespace: auction
 resources:
-  - namespace.yaml
-  - secrets.yaml
-  - infra/postgres.yaml
-  - infra/rabbitmq.yaml
-  - infra/meilisearch.yaml
-  - apps/identity.yaml
-  - apps/auction.yaml
-  - apps/bid.yaml
-  - apps/search.yaml
-  - apps/gateway.yaml
+  - backend
+  - frontend
