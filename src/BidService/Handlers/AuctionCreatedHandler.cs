@@ -1,20 +1,17 @@
 using Contracts;
-using MongoDB.Entities;
+using MapsterMapper;
+using Wolverine;
 
 namespace BidService;
 
 public static class AuctionCreatedHandler
 {
-    public static async Task Handle(AuctionCreated message)
+    public static async Task<object> Handle(AuctionCreated message, IAuctionRepository auctions, IMapper mapper)
     {
-        var auction = new Auction
-        {
-            ID = message.Id.ToString(),
-            Seller = message.Seller,
-            AuctionEnd = message.AuctionEnd,
-            ReservePrice = message.ReservePrice
-        };
+        await auctions.CreateAuction(mapper.Map<Auction>(message));
 
-        await auction.SaveAsync();
+        var check = new CheckAuctionFinished(message.Id);
+        var end = new DateTimeOffset(message.AuctionEnd.ToUniversalTime());
+        return end <= DateTimeOffset.UtcNow ? check : check.ScheduledAt(end);
     }
 }

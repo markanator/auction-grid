@@ -1,36 +1,27 @@
-// using AutoMapper;
-// using Contracts;
-using AutoMapper;
 using Contracts;
+using MapsterMapper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using MongoDB.Entities;
 using Wolverine;
 
 namespace BidService;
 
 [ApiController]
 [Route("api/[controller]")]
-public class BidsController : ControllerBase
+public class BidsController(
+    IAuctionRepository auctions,
+    IBidRepository bids,
+    IMapper mapper,
+    IMessageBus bus) : ControllerBase
 {
-    private readonly IMapper _mapper;
-    private readonly IMessageBus _bus;
-
-    public BidsController(IMapper mapper, IMessageBus bus)
-    {
-        _mapper = mapper;
-        _bus = bus;
-    }
-
     [Authorize]
     [HttpPost]
-    public async Task<ActionResult<BidDto>> PlaceBid(string auctionId, int amount)
+    public async Task<ActionResult<BidDto>> PlaceBid(Guid auctionId, int amount)
     {
-        var auction = await DB.Find<Auction>().OneAsync(auctionId);
+        var auction = await auctions.GetAuction(auctionId);
 
         if (auction == null)
         {
-            // TODO: add grpc
             return NotFound();
         }
 
@@ -52,39 +43,31 @@ public class BidsController : ControllerBase
         }
         else
         {
-            var highBid = await DB.Find<Bid>()
-                        .Match(a => a.AuctionId == auctionId)
-                        .Sort(b => b.Descending(x => x.Amount))
-                        .ExecuteFirstAsync();
+            var highBid = await bids.GetHighestBid(auctionId);
 
-            if (highBid != null && amount > highBid.Amount || highBid == null)
+            if (highBid != null && amount <= highBid.Amount)
+            {
+                bid.BidStatus = BidStatus.TooLow;
+            }
+            else
             {
                 bid.BidStatus = amount > auction.ReservePrice
                     ? BidStatus.Accepted
                     : BidStatus.AcceptedBelowReserve;
             }
-
-            if (highBid != null && bid.Amount <= highBid.Amount)
-            {
-                bid.BidStatus = BidStatus.TooLow;
-            }
         }
 
-        await DB.SaveAsync(bid);
+        await bids.InsertBid(bid);
 
-        await _bus.PublishAsync(_mapper.Map<BidPlaced>(bid));
+        await bus.PublishAsync(mapper.Map<BidPlaced>(bid));
 
-        return Ok(_mapper.Map<BidDto>(bid));
+        return Ok(mapper.Map<BidDto>(bid));
     }
 
     [HttpGet("{auctionId}")]
-    public async Task<ActionResult<List<BidDto>>> GetBidsForAuction(string auctionId)
+    public async Task<ActionResult<List<BidDto>>> GetBidsForAuction(Guid auctionId)
     {
-        var bids = await DB.Find<Bid>()
-                .Match(a => a.AuctionId == auctionId)
-                .Sort(b => b.Descending(a => a.BidTime))
-                .ExecuteAsync();
-
-        return bids.Select(_mapper.Map<BidDto>).ToList();
+        var found = await bids.GetBidsForAuction(auctionId);
+        return found.Select(mapper.Map<BidDto>).ToList();
     }
 }
