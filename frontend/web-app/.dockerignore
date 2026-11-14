@@ -1,0 +1,9 @@
+node_modules
+.next
+.git
+.env*
+!.example.env
+*.tsbuildinfo
+Dockerfile
+.dockerignore
+README.md
