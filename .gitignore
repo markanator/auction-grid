@@ -381,6 +381,7 @@ lerna-debug.log*
 
 node_modules
 dist
+!src/IdentityService/wwwroot/lib/**/dist/
 dist-ssr
 *.local
 
