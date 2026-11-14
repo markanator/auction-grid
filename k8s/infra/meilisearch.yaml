@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: meilisearch
+spec:
+  serviceName: meilisearch
+  replicas: 1
+  selector:
+    matchLabels: { app: meilisearch }
+  template:
+    metadata:
+      labels: { app: meilisearch }
+    spec:
+      containers:
+        - name: meilisearch
+          image: getmeili/meilisearch:v1.56
+          ports: [{ containerPort: 7700 }]
+          env:
+            - name: MEILI_MASTER_KEY
+              valueFrom: { secretKeyRef: { name: auction-secrets, key: meili-master-key } }
+          readinessProbe:
+            httpGet: { path: /health, port: 7700 }
+            periodSeconds: 5
+          volumeMounts:
+            - { name: data, mountPath: /meili_data }
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: { requests: { storage: 1Gi } }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: meilisearch
+spec:
+  selector: { app: meilisearch }
+  ports: [{ port: 7700 }]
