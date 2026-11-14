@@ -1,4 +1,4 @@
-﻿/*
+/*
  *   Copyright (c) 2023 Mark Ambrocio <wowmarkambro@gmail.com>
  *   All rights reserved.
  */
@@ -8,10 +8,10 @@ using AuctionService.Entities;
 using AutoMapper;
 using AutoMapper.QueryableExtensions;
 using Contracts;
-using MassTransit;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Wolverine.EntityFrameworkCore;
 
 namespace AuctionService;
 
@@ -21,13 +21,20 @@ public class AuctionsController : ControllerBase
 {
     private readonly AuctionDbContext _context;
     private readonly IMapper _mapper;
-    private readonly IPublishEndpoint _publishEndpoint;
+    private readonly IDbContextOutbox<AuctionDbContext> _outbox;
 
-    public AuctionsController(AuctionDbContext context, IMapper mapper, IPublishEndpoint publishEndpoint)
+    public AuctionsController(IMapper mapper, IDbContextOutbox<AuctionDbContext> outbox)
     {
-        _context = context;
+        _context = outbox.DbContext;
         _mapper = mapper;
-        _publishEndpoint = publishEndpoint;
+        _outbox = outbox;
+    }
+
+    private async Task<bool> SaveAndFlushAsync()
+    {
+        var before = _context.ChangeTracker.HasChanges();
+        await _outbox.SaveChangesAndFlushMessagesAsync();
+        return before;
     }
 
     [HttpGet]
@@ -65,8 +72,8 @@ public class AuctionsController : ControllerBase
         _context.Auctions.Add(auction);
         // Happy path: publish AuctionCreated event
         var newAuction = _mapper.Map<AuctionDto>(auction);
-        await _publishEndpoint.Publish(_mapper.Map<AuctionCreated>(newAuction));
-        var result = await _context.SaveChangesAsync() > 0;
+        await _outbox.PublishAsync(_mapper.Map<AuctionCreated>(newAuction));
+        var result = await SaveAndFlushAsync();
 
         if (!result)
         {
@@ -93,9 +100,9 @@ public class AuctionsController : ControllerBase
         auction.Item.Mileage = updateAuctionDto.Mileage ?? auction.Item.Mileage;
         auction.Item.Year = updateAuctionDto.Year ?? auction.Item.Year;
 
-        await _publishEndpoint.Publish(_mapper.Map<AuctionUpdated>(auction));
+        await _outbox.PublishAsync(_mapper.Map<AuctionUpdated>(auction));
 
-        var result = await _context.SaveChangesAsync() > 0;
+        var result = await SaveAndFlushAsync();
 
         if (result) return Ok();
         return BadRequest("Problem saving changes.");
@@ -116,9 +123,9 @@ public class AuctionsController : ControllerBase
         if (auction.AuctionEnd >= DateTime.UtcNow) return BadRequest("Cannot delete auction that has not ended.");
 
         _context.Auctions.Remove(auction);
-        await _publishEndpoint.Publish<AuctionDeleted>(new { Id = auction.Id.ToString() });
+        await _outbox.PublishAsync(new AuctionDeleted { Id = auction.Id.ToString() });
 
-        var result = await _context.SaveChangesAsync() > 0;
+        var result = await SaveAndFlushAsync();
         return !result
           ? BadRequest("Could not save changes.")
           : Ok();

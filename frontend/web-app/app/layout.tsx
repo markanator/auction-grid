@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 // import { Inter } from 'next/font/google'
 import "./globals.css";
+import { ThemeModeScript } from "flowbite-react";
 import Navbar from "~/components/navbar/Navbar";
 import ToasterProvider from "~/components/ToastProvider";
 
@@ -18,7 +19,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <ThemeModeScript />
+      </head>
       <body>
         <ToasterProvider />
         <Navbar />

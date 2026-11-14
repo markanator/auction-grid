@@ -1,9 +1,8 @@
 @page
-@model IdentityService.Pages.Home.Index
+@model IdentityService.Pages.Index
 
 <div class="welcome-page">
     <h1>
-        <img src="~/duende-logo.svg" class="logo">
         Welcome to Duende IdentityServer
         <small class="text-muted">(version @Model.Version)</small>
     </h1>
@@ -21,6 +20,9 @@
             Click <a href="~/grants">here</a> to manage your stored grants.
         </li>
         <li>
+            Click <a href="~/serversidesessions">here</a> to view the server side sessions.
+        </li>
+        <li>
             Click <a href="~/ciba/all">here</a> to view your pending CIBA login requests.
         </li>
         <li>
@@ -29,4 +31,15 @@
             and <a href="https://github.com/duendesoftware/samples">ready to use samples</a>.
         </li>
     </ul>
+
+    @if(Model.License?.IsConfigured == true)
+    {
+        <h2>License</h2>
+        <dl>
+            <dt>Serial Number</dt>
+            <dd>@Model.License.SerialNumber</dd>
+            <dt>Expiration</dt>
+            <dd>@(Model.License.Expiration.HasValue ? Model.License.Expiration.Value.DateTime.ToLongDateString() : "Never")</dd>
+        </dl>
+    }
 </div>

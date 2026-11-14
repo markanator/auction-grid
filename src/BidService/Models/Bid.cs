@@ -1,11 +1,10 @@
-﻿using MongoDB.Entities;
-
 namespace BidService;
 
-public class Bid : Entity
+public class Bid
 {
-    public string AuctionId { get; set; }
-    public string Bidder { get; set; }
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid AuctionId { get; set; }
+    public string Bidder { get; set; } = string.Empty;
     public DateTime BidTime { get; set; } = DateTime.UtcNow;
     public int Amount { get; set; }
     public BidStatus BidStatus { get; set; }

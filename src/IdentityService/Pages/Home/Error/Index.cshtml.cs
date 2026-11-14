@@ -11,7 +11,7 @@ public class Index : PageModel
     private readonly IIdentityServerInteractionService _interaction;
     private readonly IWebHostEnvironment _environment;
 
-    public ViewModel View { get; set; }
+    public ViewModel View { get; set; } = new();
 
     public Index(IIdentityServerInteractionService interaction, IWebHostEnvironment environment)
     {
@@ -19,12 +19,10 @@ public class Index : PageModel
         _environment = environment;
     }
 
-    public async Task OnGet(string errorId)
+    public async Task OnGetAsync(string? errorId, CancellationToken ct)
     {
-        View = new ViewModel();
-
-        // retrieve error details from identityserver
-        var message = await _interaction.GetErrorContextAsync(errorId);
+        // retrieve error details from IdentityServer
+        var message = await _interaction.GetErrorContextAsync(errorId, ct);
         if (message != null)
         {
             View.Error = message;

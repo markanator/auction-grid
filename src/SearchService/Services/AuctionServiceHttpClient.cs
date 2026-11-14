@@ -1,8 +1,7 @@
-﻿/*
+/*
  *   Copyright (c) 2023 Mark Ambrocio <wowmarkambro@gmail.com>
  *   All rights reserved.
  */
-using MongoDB.Entities;
 using SearchService.Models;
 
 namespace SearchService;
@@ -18,14 +17,9 @@ public class AuctionServiceHttpClient
         _configuration = configuration;
     }
 
-    public async Task<List<Item>> GetItemsForSearchDb()
+    public async Task<List<Item>> GetAllAuctions(CancellationToken ct = default)
     {
-        var lastUpdated = await DB
-          .Find<Item, string>()
-          .Sort(x => x.Descending(a => a.UpdatedAt))
-          .Project(a => a.UpdatedAt.ToString())
-          .ExecuteFirstAsync();
-
-        return await _httpClient.GetFromJsonAsync<List<Item>>($"{_configuration["AuctionServiceUrl"]}/api/auctions?date={lastUpdated}");
+        return await _httpClient.GetFromJsonAsync<List<Item>>(
+            $"{_configuration["AuctionServiceUrl"]}/api/auctions", ct);
     }
 }

@@ -1,16 +1,18 @@
 using System.Reflection;
+using Duende.IdentityServer.Licensing;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
-namespace IdentityService.Pages.Home;
+namespace IdentityService.Pages;
 
 [AllowAnonymous]
 public class Index : PageModel
 {
-    public string Version;
+    public Index(LicenseInformation? license = null) => License = license;
 
-    public void OnGet()
-    {
-        Version = typeof(Duende.IdentityServer.Hosting.IdentityServerMiddleware).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+').First();
-    }
+    public string Version => typeof(Duende.IdentityServer.Hosting.IdentityServerMiddleware).Assembly
+            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()
+            ?.InformationalVersion.Split('+').First()
+            ?? "unavailable";
+    public LicenseInformation? License { get; }
 }
