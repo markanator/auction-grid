@@ -436,5 +436,4 @@ next-env.d.ts
 *.db*
 *.sqlite*
 
-appsettings.*.json
 global.json
