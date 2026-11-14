@@ -1,19 +1,18 @@
-﻿using Contracts;
-using MassTransit;
+using Contracts;
 using MongoDB.Entities;
 
 namespace BidService;
 
-public class AuctionCreatedConsumer : IConsumer<AuctionCreated>
+public static class AuctionCreatedHandler
 {
-    public async Task Consume(ConsumeContext<AuctionCreated> context)
+    public static async Task Handle(AuctionCreated message)
     {
         var auction = new Auction
         {
-            ID = context.Message.Id.ToString(),
-            Seller = context.Message.Seller,
-            AuctionEnd = context.Message.AuctionEnd,
-            ReservePrice = context.Message.ReservePrice
+            ID = message.Id.ToString(),
+            Seller = message.Seller,
+            AuctionEnd = message.AuctionEnd,
+            ReservePrice = message.ReservePrice
         };
 
         await auction.SaveAsync();

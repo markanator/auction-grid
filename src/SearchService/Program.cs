@@ -3,7 +3,11 @@
  *   All rights reserved.
  */
 using System.Net;
-using MassTransit;
+using Contracts;
+using Meilisearch;
+using Wolverine.ErrorHandling;
+using Wolverine;
+using Wolverine.RabbitMQ;
 using Polly;
 using Polly.Extensions.Http;
 using SearchService;
@@ -14,27 +18,34 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddAutoMapper(cfg => { }, AppDomain.CurrentDomain.GetAssemblies());
 builder.Services.AddHttpClient<AuctionServiceHttpClient>().AddPolicyHandler(GetPolicy());
-builder.Services.AddMassTransit(x =>
+builder.Services.AddSingleton(_ => new MeilisearchClient(
+    builder.Configuration.GetValue("Meilisearch:Url", "http://localhost:7700"),
+    builder.Configuration["Meilisearch:MasterKey"]));
+builder.Services.AddSingleton<ISearchIndexService, AuctionSearchIndex>();
+builder.Services.AddHostedService<SearchIndexInitializer>();
+builder.Host.UseWolverine(opts =>
 {
-    // automatically register consumers from this assembly
-    x.AddConsumersFromNamespaceContaining<AuctionCreatedConsumer>();
-    // prefix endpoint names with "search"
-    x.SetEndpointNameFormatter(new KebabCaseEndpointNameFormatter("search", false));
-    x.UsingRabbitMq((context, cfg) =>
+    opts.UseRabbitMq(factory =>
     {
-        cfg.Host(builder.Configuration["RabbitMq:Host"], "/", host =>
-      {
-          host.Username(builder.Configuration.GetValue("RabbitMq:Username", "guest"));
-          host.Password(builder.Configuration.GetValue("RabbitMq:Password", "guest"));
-      });
-        cfg.ReceiveEndpoint("search-auction-created", e =>
-      {
-          e.UseMessageRetry(r => r.Interval(5, 5));
-          e.ConfigureConsumer<AuctionCreatedConsumer>(context);
-      });
-        // configures endpoints with defaults
-        cfg.ConfigureEndpoints(context);
-    });
+        factory.HostName = builder.Configuration.GetValue("RabbitMq:Host", "localhost");
+        factory.UserName = builder.Configuration.GetValue("RabbitMq:Username", "guest");
+        factory.Password = builder.Configuration.GetValue("RabbitMq:Password", "guest");
+    }).AutoProvision();
+
+    // AutoMapper registers IMapper through an opaque factory lambda
+    opts.CodeGeneration.AlwaysUseServiceLocationFor<AutoMapper.IMapper>();
+
+    // Patches fail until the created message has been indexed, so every handler retries.
+    opts.OnAnyException().RetryWithCooldown(Enumerable.Repeat(TimeSpan.FromSeconds(5), 5).ToArray());
+
+    opts.PublishFaultEvents();
+    opts.PublishMessage<Fault<AuctionCreated>>().ToRabbitExchange("auction-created-fault");
+
+    opts.ListenToRabbitQueue("search-auction-created", q => q.BindExchange("auction-created"));
+    opts.ListenToRabbitQueue("search-auction-updated", q => q.BindExchange("auction-updated"));
+    opts.ListenToRabbitQueue("search-auction-deleted", q => q.BindExchange("auction-deleted"));
+    opts.ListenToRabbitQueue("search-auction-finished", q => q.BindExchange("auction-finished"));
+    opts.ListenToRabbitQueue("search-bid-placed", q => q.BindExchange("bid-placed"));
 });
 
 var app = builder.Build();
@@ -42,19 +53,6 @@ var app = builder.Build();
 app.UseAuthorization();
 
 app.MapControllers();
-
-// NON-PRODUCTION ONLY: Initialize the database with some sample data
-app.Lifetime.ApplicationStarted.Register(async () =>
-{
-    try
-    {
-        await DbInitializer.InitDb(app);
-    }
-    catch (Exception e)
-    {
-        Console.WriteLine(e?.Message);
-    }
-});
 
 app.Run();
 

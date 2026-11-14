@@ -1,23 +1,27 @@
-﻿using Contracts;
-using MassTransit;
-using MongoDB.Entities;
+using Contracts;
 using SearchService.Models;
 
 namespace SearchService;
 
-public class BidPlacedConsumer : IConsumer<BidPlaced>
+public class BidPlacedHandler
 {
-    public async Task Consume(ConsumeContext<BidPlaced> context)
+    private readonly ISearchIndexService _index;
+
+    public BidPlacedHandler(ISearchIndexService index)
+    {
+        _index = index;
+    }
+
+    public async Task Handle(BidPlaced message)
     {
         Console.WriteLine("--> Consuming bid placed");
 
-        var auction = await DB.Find<Item>().OneAsync(context.Message.AuctionId);
+        var auction = await _index.GetAsync(message.AuctionId)
+            ?? throw new InvalidOperationException($"Auction {message.AuctionId} is not indexed yet");
 
-        if (context.Message.BidStatus.Contains("Accepted")
-            && context.Message.Amount > auction.CurrentHighBid)
+        if (message.BidStatus.Contains("Accepted") && message.Amount > auction.CurrentHighBid)
         {
-            auction.CurrentHighBid = context.Message.Amount;
-            await auction.SaveAsync();
+            await _index.UpdateAsync(new CurrentHighBidPatch(message.AuctionId, message.Amount));
         }
     }
 }

@@ -1,33 +1,25 @@
-﻿using AuctionService.Data;
+using AuctionService.Data;
 using Contracts;
-using MassTransit;
 
 namespace AuctionService;
 
-public class AuctionFinishedConsumer : IConsumer<AuctionFinished>
+public static class AuctionFinishedHandler
 {
-    private readonly AuctionDbContext _dbContext;
-
-    public AuctionFinishedConsumer(AuctionDbContext dbContext)
-    {
-        _dbContext = dbContext;
-    }
-
-    public async Task Consume(ConsumeContext<AuctionFinished> context)
+    public static async Task Handle(AuctionFinished message, AuctionDbContext dbContext)
     {
         Console.WriteLine("--> Consuming auction finished");
 
-        var auction = await _dbContext.Auctions.FindAsync(Guid.Parse(context.Message.AuctionId));
+        var auction = await dbContext.Auctions.FindAsync(Guid.Parse(message.AuctionId));
 
-        if (context.Message.ItemSold)
+        if (message.ItemSold)
         {
-            auction.Winner = context.Message.Winner;
-            auction.SoldAmount = context.Message.Amount;
+            auction.Winner = message.Winner;
+            auction.SoldAmount = message.Amount;
         }
 
         auction.Status = auction.SoldAmount > auction.ReservePrice
             ? Status.Finished : Status.ReserveNotMet;
 
-        await _dbContext.SaveChangesAsync();
+        await dbContext.SaveChangesAsync();
     }
 }

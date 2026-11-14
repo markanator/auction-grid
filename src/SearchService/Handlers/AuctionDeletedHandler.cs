@@ -1,23 +1,24 @@
-﻿/*
+/*
  *   Copyright (c) 2023 Mark Ambrocio <wowmarkambro@gmail.com>
  *   All rights reserved.
  */
 using Contracts;
-using MassTransit;
-using MongoDB.Entities;
-using SearchService.Models;
 
 namespace SearchService;
 
-public class AuctionDeletedConsumer : IConsumer<AuctionDeleted>
+public class AuctionDeletedHandler
 {
-    public async Task Consume(ConsumeContext<AuctionDeleted> context)
+    private readonly ISearchIndexService _index;
+
+    public AuctionDeletedHandler(ISearchIndexService index)
     {
-        Console.WriteLine("--> Consuming AuctionDeleted: " + context.Message.Id);
+        _index = index;
+    }
 
-        var result = await DB.DeleteAsync<Item>(context.Message.Id);
+    public async Task Handle(AuctionDeleted message)
+    {
+        Console.WriteLine("--> Consuming AuctionDeleted: " + message.Id);
 
-        if (!result.IsAcknowledged)
-            throw new MessageException(typeof(AuctionDeleted), "Problem deleting auction");
+        await _index.DeleteAsync(message.Id);
     }
 }

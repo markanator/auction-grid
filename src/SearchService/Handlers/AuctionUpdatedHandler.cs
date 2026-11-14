@@ -1,42 +1,26 @@
-﻿/*
+/*
  *   Copyright (c) 2023 Mark Ambrocio <wowmarkambro@gmail.com>
  *   All rights reserved.
  */
-using AutoMapper;
 using Contracts;
-using MassTransit;
-using MongoDB.Entities;
 using SearchService.Models;
 
 namespace SearchService;
 
-public class AuctionUpdatedConsumer : IConsumer<AuctionUpdated>
+public class AuctionUpdatedHandler
 {
-    private readonly IMapper _mapper;
+    private readonly ISearchIndexService _index;
 
-    public AuctionUpdatedConsumer(IMapper mapper)
+    public AuctionUpdatedHandler(ISearchIndexService index)
     {
-        _mapper = mapper;
+        _index = index;
     }
-    public async Task Consume(ConsumeContext<AuctionUpdated> context)
+
+    public async Task Handle(AuctionUpdated message)
     {
-        Console.WriteLine("--> Consuming auction updated: " + context.Message.Id);
+        Console.WriteLine("--> Consuming auction updated: " + message.Id);
 
-        var item = _mapper.Map<Item>(context.Message);
-
-        var result = await DB.Update<Item>()
-            .Match(a => a.ID == context.Message.Id)
-            .ModifyOnly(x => new
-            {
-                x.Color,
-                x.Make,
-                x.Model,
-                x.Year,
-                x.Mileage
-            }, item)
-            .ExecuteAsync();
-
-        if (!result.IsAcknowledged)
-            throw new MessageException(typeof(AuctionUpdated), "Problem updating mongodb");
+        await _index.UpdateAsync(new AuctionDetailsPatch(
+            message.Id, message.Make, message.Model, message.Year, message.Color, message.Mileage));
     }
 }

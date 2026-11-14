@@ -1,30 +1,22 @@
-﻿using AuctionService.Data;
+using AuctionService.Data;
 using Contracts;
-using MassTransit;
 
 namespace AuctionService;
 
-public class BidPlacedConsumer : IConsumer<BidPlaced>
+public static class BidPlacedHandler
 {
-    private readonly AuctionDbContext _dbContext;
-
-    public BidPlacedConsumer(AuctionDbContext dbContext)
-    {
-        _dbContext = dbContext;
-    }
-
-    public async Task Consume(ConsumeContext<BidPlaced> context)
+    public static async Task Handle(BidPlaced message, AuctionDbContext dbContext)
     {
         Console.WriteLine("--> Consuming bid placed");
 
-        var auction = await _dbContext.Auctions.FindAsync(Guid.Parse(context.Message.AuctionId));
+        var auction = await dbContext.Auctions.FindAsync(Guid.Parse(message.AuctionId));
 
         if (auction.CurrentHighBid == null
-            || context.Message.BidStatus.Contains("Accepted")
-            && context.Message.Amount > auction.CurrentHighBid)
+            || message.BidStatus.Contains("Accepted")
+            && message.Amount > auction.CurrentHighBid)
         {
-            auction.CurrentHighBid = context.Message.Amount;
-            await _dbContext.SaveChangesAsync();
+            auction.CurrentHighBid = message.Amount;
+            await dbContext.SaveChangesAsync();
         }
     }
 }

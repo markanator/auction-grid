@@ -1,28 +1,21 @@
-﻿/*
- *   Copyright (c) 2023 Mark Ambrocio <wowmarkambro@gmail.com>
- *   All rights reserved.
- */
 using Contracts;
-using MassTransit;
+using Wolverine;
 
 namespace AuctionService;
 
-public class AuctionCreatedFaultConsumer : IConsumer<Fault<AuctionCreated>>
+public static class AuctionCreatedFaultHandler
 {
-    public async Task Consume(ConsumeContext<Fault<AuctionCreated>> context)
+    public static AuctionCreated? Handle(Fault<AuctionCreated> fault)
     {
         Console.WriteLine("--> Consuming faulty creation");
 
-        var exception = context.Message.Exceptions.First();
+        if (fault.Exception.Type == "System.ArgumentException")
+        {
+            fault.Message.Model = "FooBar";
+            return fault.Message;
+        }
 
-        if (exception.ExceptionType == "System.ArgumentException")
-        {
-            context.Message.Message.Model = "FooBar";
-            await context.Publish(context.Message.Message);
-        }
-        else
-        {
-            Console.WriteLine("Not an argument exception - update error dashboard somewhere");
-        }
+        Console.WriteLine("Not an argument exception - update error dashboard somewhere");
+        return null;
     }
 }

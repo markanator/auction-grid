@@ -1,4 +1,4 @@
-﻿/*
+/*
  *   Copyright (c) 2023 Mark Ambrocio <wowmarkambro@gmail.com>
  *   All rights reserved.
  */
@@ -20,7 +20,7 @@ public class MappingProfiles : Profile
           .ForMember(d => d.Item, opt => opt.MapFrom(s => s));
         CreateMap<CreateAuctionDto, Item>();
 
-        // MassTransit message mapping
+        // Wolverine message mapping
         CreateMap<AuctionDto, AuctionCreated>();
         CreateMap<Auction, AuctionUpdated>().IncludeMembers(x => x.Item);
         CreateMap<Item, AuctionUpdated>();

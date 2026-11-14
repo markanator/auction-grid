@@ -1,5 +1,7 @@
 using BidService;
-using MassTransit;
+using Contracts;
+using Wolverine;
+using Wolverine.RabbitMQ;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using MongoDB.Driver;
 using MongoDB.Entities;
@@ -8,21 +10,21 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 
-builder.Services.AddMassTransit(x =>
+builder.Host.UseWolverine(opts =>
 {
-    x.AddConsumersFromNamespaceContaining<AuctionCreatedConsumer>();
-    x.SetEndpointNameFormatter(new KebabCaseEndpointNameFormatter("bids", false));
-
-    x.UsingRabbitMq((context, cfg) =>
+    opts.UseRabbitMq(factory =>
     {
-        cfg.Host(builder.Configuration["RabbitMq:Host"], "/", host =>
-        {
-            host.Username(builder.Configuration.GetValue("RabbitMq:Username", "guest"));
-            host.Password(builder.Configuration.GetValue("RabbitMq:Password", "guest"));
-        });
+        factory.HostName = builder.Configuration.GetValue("RabbitMq:Host", "localhost");
+        factory.UserName = builder.Configuration.GetValue("RabbitMq:Username", "guest");
+        factory.Password = builder.Configuration.GetValue("RabbitMq:Password", "guest");
+    }).AutoProvision();
 
-        cfg.ConfigureEndpoints(context);
-    });
+    opts.PublishFaultEvents();
+
+    opts.PublishMessage<BidPlaced>().ToRabbitExchange("bid-placed");
+    opts.PublishMessage<Fault<AuctionCreated>>().ToRabbitExchange("auction-created-fault");
+
+    opts.ListenToRabbitQueue("bids-auction-created", q => q.BindExchange("auction-created"));
 });
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

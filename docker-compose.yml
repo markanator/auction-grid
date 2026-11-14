@@ -1,12 +1,17 @@
 services:
   postgres:
-    image: postgres:latest
+    image: postgres:17
     environment:
       - POSTGRES_PASSWORD=postgrespw
     ports:
       - 5435:5432
     volumes:
-      - /var/lib/postgresql/data
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
   adminer:
     image: adminer:latest
     container_name: adminer
@@ -16,7 +21,7 @@ services:
     ports:
       - 7777:8080
   mongodb:
-    image: mongo:latest
+    image: mongo:7.0
     container_name: mongodb
     environment:
       - MONGO_INITDB_ROOT_USERNAME=root
@@ -24,12 +29,35 @@ services:
     ports:
       - 27018:27017
     volumes:
-      - /var/lib/mongodb/data
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 10s
+      retries: 20
+  meilisearch:
+    image: getmeili/meilisearch:v1.56
+    environment:
+      - MEILI_MASTER_KEY=${MEILI_MASTER_KEY:-devMasterKey1234567890}
+    ports:
+      - 7700:7700
+    volumes:
+      - meili_data:/meili_data
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:7700/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
   rabbitmq:
     image: rabbitmq:management-alpine
     ports:
       - 5672:5672
       - 15672:15672
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 20
   auction-svc:
     image: markanator/auction-svc:latest
     build: 
@@ -44,8 +72,10 @@ services:
     ports:
       - 7001:80
     depends_on:
-      - postgres
-      - rabbitmq
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
   search-svc:
     image: markanator/search-svc:latest
     build: 
@@ -55,13 +85,34 @@ services:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:80
       - RabbitMq__Host=rabbitmq
-      - ConnectionStrings__MongoConnection=mongodb://root:mongopw@mongodb
+      - Meilisearch__Url=http://meilisearch:7700
+      - Meilisearch__MasterKey=${MEILI_MASTER_KEY:-devMasterKey1234567890}
       - AuctionServiceUrl=http://auction-svc
     ports:
       - 7002:80
     depends_on:
-      - mongodb
-      - rabbitmq
+      meilisearch:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+  bid-svc:
+    image: markanator/bid-svc:latest
+    build:
+      context: .
+      dockerfile: src/BidService/Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:80
+      - RabbitMq__Host=rabbitmq
+      - ConnectionStrings__BidDbConnection=mongodb://root:mongopw@mongodb
+      - IdentityServiceUrl=http://identity-svc
+    ports:
+      - 7003:80
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
   identity-svc:
     image: markanator/identity-svc:latest
     build: 
@@ -74,7 +125,8 @@ services:
     ports:
       - 5001:80
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
   gateway-svc:
     image: markanator/gateway-svc:latest
     build: 
@@ -85,3 +137,7 @@ services:
       - ASPNETCORE_URLS=http://+:80
     ports:
       - 6001:80
+volumes:
+  pg_data:
+  mongo_data:
+  meili_data:

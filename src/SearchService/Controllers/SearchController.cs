@@ -1,10 +1,8 @@
-﻿/*
+/*
  *   Copyright (c) 2023 Mark Ambrocio <wowmarkambro@gmail.com>
  *   All rights reserved.
  */
 using Microsoft.AspNetCore.Mvc;
-using MongoDB.Entities;
-using SearchService.Models;
 
 namespace SearchService;
 
@@ -12,47 +10,17 @@ namespace SearchService;
 [Route("api/search")]
 public class SearchController : ControllerBase
 {
-    [HttpGet]
-    public async Task<ActionResult<List<Item>>> Search([FromQuery] SearchParams searchParams)
+    private readonly ISearchIndexService _index;
+
+    public SearchController(ISearchIndexService index)
     {
-        // create query
-        var query = DB.PagedSearch<Item, Item>();
-        // search term
-        if (!string.IsNullOrEmpty(searchParams.searchTerm))
-        {
-            query.Match(MongoDB.Entities.Search.Full, searchParams.searchTerm).SortByTextScore();
-        }
+        _index = index;
+    }
 
-        query = searchParams.OrderBy switch
-        {
-            "make" => query.Sort(x => x.Ascending(a => a.Make))
-                .Sort(x => x.Ascending(a => a.Model)),
-            "new" => query.Sort(x => x.Descending(a => a.CreatedAt)),
-            _ => query.Sort(x => x.Ascending(a => a.AuctionEnd))
-        };
-
-        query = searchParams.FilterBy switch
-        {
-            "finished" => query.Match(x => x.AuctionEnd < DateTime.UtcNow),
-            "endingSoon" => query.Match(x => x.AuctionEnd < DateTime.UtcNow.AddHours(6)
-                && x.AuctionEnd > DateTime.UtcNow),
-            _ => query.Match(x => x.AuctionEnd > DateTime.UtcNow)
-        };
-
-        if (!string.IsNullOrEmpty(searchParams.Seller))
-        {
-            query.Match(x => x.Seller == searchParams.Seller);
-        }
-
-        if (!string.IsNullOrEmpty(searchParams.Winner))
-        {
-            query.Match(x => x.Winner == searchParams.Winner);
-        }
-
-        query.PageNumber(searchParams.PageNumber);
-        query.PageSize(searchParams.PageSize);
-
-        var result = await query.ExecuteAsync();
+    [HttpGet]
+    public async Task<IActionResult> Search([FromQuery] SearchParams searchParams, CancellationToken ct)
+    {
+        var result = await _index.SearchAsync(searchParams, ct);
 
         return Ok(new
         {

@@ -1,24 +1,22 @@
-﻿using Contracts;
-using MassTransit;
-using MongoDB.Entities;
+using Contracts;
 using SearchService.Models;
 
 namespace SearchService;
 
-public class AuctionFinishedConsumer : IConsumer<AuctionFinished>
+public class AuctionFinishedHandler
 {
-    public async Task Consume(ConsumeContext<AuctionFinished> context)
+    private readonly ISearchIndexService _index;
+
+    public AuctionFinishedHandler(ISearchIndexService index)
     {
-        var auction = await DB.Find<Item>().OneAsync(context.Message.AuctionId);
+        _index = index;
+    }
 
-        if (context.Message.ItemSold)
-        {
-            auction.Winner = context.Message.Winner;
-            auction.SoldAmount = (int)context.Message.Amount;
-        }
+    public async Task Handle(AuctionFinished message)
+    {
+        var amount = message.ItemSold ? message.Amount : null;
+        var winner = message.ItemSold ? message.Winner : null;
 
-        auction.Status = "Finished";
-
-        await auction.SaveAsync();
+        await _index.UpdateAsync(new AuctionFinishedPatch(message.AuctionId, "Finished", winner, amount));
     }
 }

@@ -4,9 +4,13 @@
  */
 using AuctionService;
 using AuctionService.Data;
-using MassTransit;
+using Contracts;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Wolverine;
+using Wolverine.EntityFrameworkCore;
+using Wolverine.Postgresql;
+using Wolverine.RabbitMQ;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,31 +22,30 @@ builder.Services.AddDbContext<AuctionDbContext>(options =>
   );
 // Add AutoMapper
 builder.Services.AddAutoMapper(cfg => { }, AppDomain.CurrentDomain.GetAssemblies());
-builder.Services.AddMassTransit(x =>
+builder.Host.UseWolverine(opts =>
 {
-    x.AddEntityFrameworkOutbox<AuctionDbContext>(o =>
+    var rabbit = opts.UseRabbitMq(factory =>
     {
-        o.QueryDelay = TimeSpan.FromSeconds(10);
-
-        o.UsePostgres();
-        o.UseBusOutbox();
+        factory.HostName = builder.Configuration.GetValue("RabbitMq:Host", "localhost");
+        factory.UserName = builder.Configuration.GetValue("RabbitMq:Username", "guest");
+        factory.Password = builder.Configuration.GetValue("RabbitMq:Password", "guest");
     });
+    rabbit.AutoProvision();
 
-    x.AddConsumersFromNamespaceContaining<AuctionCreatedFaultConsumer>();
+    opts.PersistMessagesWithPostgresql(
+        builder.Configuration.GetConnectionString("DefaultConnection")!, "wolverine");
+    opts.UseEntityFrameworkCoreTransactions();
+    opts.Policies.UseDurableLocalQueues();
+    opts.Policies.UseDurableOutboxOnAllSendingEndpoints();
+    opts.Policies.UseDurableInboxOnAllListeners();
 
-    x.SetEndpointNameFormatter(new KebabCaseEndpointNameFormatter("auction", false));
+    opts.PublishMessage<AuctionCreated>().ToRabbitExchange("auction-created");
+    opts.PublishMessage<AuctionUpdated>().ToRabbitExchange("auction-updated");
+    opts.PublishMessage<AuctionDeleted>().ToRabbitExchange("auction-deleted");
 
-    x.UsingRabbitMq((context, cfg) =>
-    {
-
-        cfg.Host(builder.Configuration["RabbitMq:Host"], "/", host =>
-        {
-            host.Username(builder.Configuration.GetValue("RabbitMq:Username", "guest"));
-            host.Password(builder.Configuration.GetValue("RabbitMq:Password", "guest"));
-        });
-
-        cfg.ConfigureEndpoints(context);
-    });
+    opts.ListenToRabbitQueue("auction-bid-placed", q => q.BindExchange("bid-placed"));
+    opts.ListenToRabbitQueue("auction-auction-finished", q => q.BindExchange("auction-finished"));
+    opts.ListenToRabbitQueue("auction-auction-created-fault", q => q.BindExchange("auction-created-fault"));
 });
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

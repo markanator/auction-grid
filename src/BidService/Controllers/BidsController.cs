@@ -1,11 +1,11 @@
-﻿// using AutoMapper;
+// using AutoMapper;
 // using Contracts;
 using AutoMapper;
 using Contracts;
-using MassTransit;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MongoDB.Entities;
+using Wolverine;
 
 namespace BidService;
 
@@ -14,12 +14,12 @@ namespace BidService;
 public class BidsController : ControllerBase
 {
     private readonly IMapper _mapper;
-    private readonly IPublishEndpoint _publishEndpoint;
+    private readonly IMessageBus _bus;
 
-    public BidsController(IMapper mapper, IPublishEndpoint publishEndpoint)
+    public BidsController(IMapper mapper, IMessageBus bus)
     {
         _mapper = mapper;
-        _publishEndpoint = publishEndpoint;
+        _bus = bus;
     }
 
     [Authorize]
@@ -72,7 +72,7 @@ public class BidsController : ControllerBase
 
         await DB.SaveAsync(bid);
 
-        await _publishEndpoint.Publish(_mapper.Map<BidPlaced>(bid));
+        await _bus.PublishAsync(_mapper.Map<BidPlaced>(bid));
 
         return Ok(_mapper.Map<BidDto>(bid));
     }
