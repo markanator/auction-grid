@@ -9,8 +9,6 @@ RUN dotnet restore src/SearchService/SearchService.csproj
 # copy sources and publish
 COPY src/SearchService src/SearchService
 COPY src/Contracts src/Contracts
-# appsettings.json is gitignored; build it from the tracked example
-RUN cp src/SearchService/appsettings.example.json src/SearchService/appsettings.json
 RUN dotnet publish src/SearchService/SearchService.csproj -c Release --no-restore -o /out
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0

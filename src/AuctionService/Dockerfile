@@ -9,8 +9,6 @@ RUN dotnet restore src/AuctionService/AuctionService.csproj
 # copy sources and publish
 COPY src/AuctionService src/AuctionService
 COPY src/Contracts src/Contracts
-# appsettings.json is gitignored; build it from the tracked example
-RUN cp src/AuctionService/appsettings.example.json src/AuctionService/appsettings.json
 RUN dotnet publish src/AuctionService/AuctionService.csproj -c Release --no-restore -o /out
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0

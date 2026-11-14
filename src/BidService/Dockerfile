@@ -9,8 +9,6 @@ RUN dotnet restore src/BidService/BidService.csproj
 # copy sources and publish
 COPY src/BidService src/BidService
 COPY src/Contracts src/Contracts
-# appsettings.json is gitignored; build it from the tracked example
-RUN cp src/BidService/appsettings.example.json src/BidService/appsettings.json
 RUN dotnet publish src/BidService/BidService.csproj -c Release --no-restore -o /out
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
