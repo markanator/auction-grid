@@ -10,29 +10,29 @@ namespace SearchService;
 
 public class DbInitializer
 {
-  public static async Task InitDb(WebApplication app)
-  {
-    await DB.InitAsync("SearchDb", MongoClientSettings
-    .FromConnectionString(app.Configuration.GetConnectionString("MongoConnection")));
-
-    await DB.Index<Item>()
-    .Key(x => x.Make, KeyType.Text)
-    .Key(x => x.Model, KeyType.Text)
-    .Key(x => x.Color, KeyType.Text)
-    .CreateAsync();
-
-    var count = await DB.CountAsync<Item>();
-    if (count == 0)
+    public static async Task InitDb(WebApplication app)
     {
-      Console.WriteLine("Seeding database...");
-      using var scope = app.Services.CreateScope();
-      var httpClient = scope.ServiceProvider.GetRequiredService<AuctionServiceHttpClient>();
-      var items = await httpClient.GetItemsForSearchDb();
-      Console.WriteLine($"Found {items.Count} items from AuctionService");
-      if (items.Count > 0)
-      {
-        await DB.SaveAsync(items);
-      }
+        await DB.InitAsync("SearchDb", MongoClientSettings
+        .FromConnectionString(app.Configuration.GetConnectionString("MongoConnection")));
+
+        await DB.Index<Item>()
+        .Key(x => x.Make, KeyType.Text)
+        .Key(x => x.Model, KeyType.Text)
+        .Key(x => x.Color, KeyType.Text)
+        .CreateAsync();
+
+        var count = await DB.CountAsync<Item>();
+        if (count == 0)
+        {
+            Console.WriteLine("Seeding database...");
+            using var scope = app.Services.CreateScope();
+            var httpClient = scope.ServiceProvider.GetRequiredService<AuctionServiceHttpClient>();
+            var items = await httpClient.GetItemsForSearchDb();
+            Console.WriteLine($"Found {items.Count} items from AuctionService");
+            if (items.Count > 0)
+            {
+                await DB.SaveAsync(items);
+            }
+        }
     }
-  }
 }

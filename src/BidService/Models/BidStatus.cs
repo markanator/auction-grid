@@ -2,8 +2,8 @@
 
 public enum BidStatus
 {
-  Accepted,
-  AcceptedBelowReserve,
-  TooLow,
-  Finished
+    Accepted,
+    AcceptedBelowReserve,
+    TooLow,
+    Finished
 }
