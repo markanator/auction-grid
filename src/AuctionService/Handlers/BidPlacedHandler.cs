@@ -17,9 +17,8 @@ public static class BidPlacedHandler
             return;
         }
 
-        if (auction.CurrentHighBid == null
-            || message.BidStatus.Contains("Accepted")
-            && message.Amount > auction.CurrentHighBid)
+        if (message.BidStatus is "Accepted" or "AcceptedBelowReserve"
+            && (auction.CurrentHighBid == null || message.Amount > auction.CurrentHighBid))
         {
             auction.CurrentHighBid = message.Amount;
             await dbContext.SaveChangesAsync();
