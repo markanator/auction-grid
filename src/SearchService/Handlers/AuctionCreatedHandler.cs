@@ -2,8 +2,8 @@
  *   Copyright (c) 2023 Mark Ambrocio <wowmarkambro@gmail.com>
  *   All rights reserved.
  */
-using AutoMapper;
 using Contracts;
+using MapsterMapper;
 using SearchService.Models;
 
 namespace SearchService;

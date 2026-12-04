@@ -5,9 +5,9 @@
 using AuctionService.Data;
 using AuctionService.Dtos;
 using AuctionService.Entities;
-using AutoMapper;
-using AutoMapper.QueryableExtensions;
 using Contracts;
+using Mapster;
+using MapsterMapper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -46,7 +46,7 @@ public class AuctionsController : ControllerBase
             query = query.Where(x => x.UpdatedAt.CompareTo(DateTime.Parse(date).ToUniversalTime()) > 0);
         }
 
-        return await query.ProjectTo<AuctionDto>(_mapper.ConfigurationProvider).ToListAsync();
+        return await query.ProjectToType<AuctionDto>(_mapper.Config).ToListAsync();
     }
 
     [HttpGet("{id}")]
