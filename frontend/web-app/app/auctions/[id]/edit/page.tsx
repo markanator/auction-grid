@@ -4,13 +4,14 @@ import Heading from "~/components/Heading";
 import AuctionForm from "~/components/auctions/AuctionForm";
 
 type Props = {
-  params: {
+  params: Promise<{
     id: string;
-  };
+  }>;
 };
 
 async function EditAuctionPage({ params }: Props) {
-  const data = await getDetailedViewData(params.id);
+  const { id } = await params;
+  const data = await getDetailedViewData(id);
   return (
     <div className="mx-auto max-w-[75%] shadow-lg p-10 bg-white rounded-lg">
       <Heading

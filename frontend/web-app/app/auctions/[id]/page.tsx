@@ -9,14 +9,15 @@ import EditButton from "~/components/auctions/details/EditButton";
 import DetailedSpecs from "~/components/auctions/details/Specs";
 
 type Props = {
-  params: {
+  params: Promise<{
     id: string;
-  };
+  }>;
 };
 
 async function AuctionDetailsPage({ params }: Props) {
+  const { id } = await params;
   const user = await getCurrentUser();
-  const auctionDetails = await getDetailedViewData(params.id);
+  const auctionDetails = await getDetailedViewData(id);
 
   return (
     <div>
