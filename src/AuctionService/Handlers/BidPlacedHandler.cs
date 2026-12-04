@@ -10,6 +10,12 @@ public static class BidPlacedHandler
         Console.WriteLine("--> Consuming bid placed");
 
         var auction = await dbContext.Auctions.FindAsync(Guid.Parse(message.AuctionId));
+        // A deleted auction does not come back, so a retry or a dead letter gains nothing.
+        if (auction is null)
+        {
+            Console.WriteLine($"--> Ignoring bid placed for missing auction {message.AuctionId}");
+            return;
+        }
 
         if (auction.CurrentHighBid == null
             || message.BidStatus.Contains("Accepted")
