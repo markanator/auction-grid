@@ -12,21 +12,23 @@ public class CreateAuctionDto
     public string Make { get; set; }
     [Required]
     public string Model { get; set; }
+    // Value types are nullable so that [Required] can tell an omitted value from a real one.
     [Required]
-    public int Year { get; set; }
+    [Range(1, int.MaxValue)]
+    public int? Year { get; set; }
     [Required]
     public string Color { get; set; }
     [Required]
-    public int Mileage { get; set; }
+    public int? Mileage { get; set; }
     [Required]
     public string ImageUrl { get; set; }
     [Required]
-    public int ReservePrice { get; set; }
+    public int? ReservePrice { get; set; }
 
     private DateTime? _auctionEnd;
 
-    // Nullable so that [Required] can tell an omitted value from a real one.
     [Required]
+    [InTheFuture]
     public DateTime? AuctionEnd
     {
         get => _auctionEnd;

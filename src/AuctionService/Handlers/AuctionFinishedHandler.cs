@@ -10,6 +10,12 @@ public static class AuctionFinishedHandler
         Console.WriteLine("--> Consuming auction finished");
 
         var auction = await dbContext.Auctions.FindAsync(Guid.Parse(message.AuctionId));
+        // A deleted auction does not come back, so a retry or a dead letter gains nothing.
+        if (auction is null)
+        {
+            Console.WriteLine($"--> Ignoring auction finished for missing auction {message.AuctionId}");
+            return;
+        }
 
         if (message.ItemSold)
         {

@@ -5,7 +5,7 @@ namespace AuctionService;
 
 public static class AuctionCreatedFaultHandler
 {
-    public static AuctionCreated? Handle(Fault<AuctionCreated> fault)
+    public static AuctionCreated Handle(Fault<AuctionCreated> fault)
     {
         Console.WriteLine("--> Consuming faulty creation");
 
