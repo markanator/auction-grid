@@ -102,6 +102,7 @@ public class AuctionsController : ControllerBase
         auction.Item.Color = updateAuctionDto.Color ?? auction.Item.Color;
         auction.Item.Mileage = updateAuctionDto.Mileage ?? auction.Item.Mileage;
         auction.Item.Year = updateAuctionDto.Year ?? auction.Item.Year;
+        if (_context.ChangeTracker.HasChanges()) auction.UpdatedAt = DateTime.UtcNow;
 
         await _outbox.PublishAsync(_mapper.Map<AuctionUpdated>(auction));
 
