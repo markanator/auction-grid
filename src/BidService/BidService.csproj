@@ -7,13 +7,13 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.15" />
-    <PackageReference Include="Dapper" Version="2.1.89" />
+    <PackageReference Include="Dapper" Version="2.1.100" />
     <PackageReference Include="Mapster.DependencyInjection" Version="10.0.14" />
-    <PackageReference Include="Npgsql.DependencyInjection" Version="10.0.3" />
-    <PackageReference Include="WolverineFx" Version="6.64.0" />
-    <PackageReference Include="WolverineFx.Postgresql" Version="6.64.0" />
-    <PackageReference Include="WolverineFx.RabbitMQ" Version="6.64.0" />
-    <PackageReference Include="WolverineFx.RuntimeCompilation" Version="6.64.0" />
+    <PackageReference Include="Npgsql.DependencyInjection" Version="10.0.4" />
+    <PackageReference Include="WolverineFx" Version="6.64.2" />
+    <PackageReference Include="WolverineFx.Postgresql" Version="6.64.2" />
+    <PackageReference Include="WolverineFx.RabbitMQ" Version="6.64.2" />
+    <PackageReference Include="WolverineFx.RuntimeCompilation" Version="6.64.2" />
   </ItemGroup>
 
   <ItemGroup>
