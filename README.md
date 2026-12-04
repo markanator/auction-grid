@@ -92,7 +92,7 @@ pnpm dev                       # http://localhost:3000
 
 The app expects the identity service on `localhost:5001` and the gateway on `localhost:6001`, which both the compose stack and the k3d cluster (including `--backend-only`) provide. For local `pnpm dev` set `ID_URL=http://localhost:5001`, `NEXTAUTH_URL=http://localhost:3000` and `CLIENT_SECRET=secret`, and leave `ID_URL_INTERNAL`, `ID_ISSUER` and `API_URL` empty.
 
-Requires Node `26.13.1` (see `.nvmrc`) and pnpm `12.18.0` (the `packageManager` field in `package.json`). pnpm 12 does not ship with Node, so install it with `npm install -g --allow-scripts=pnpm pnpm@12.18.0`.
+Requires Node `26.14.0` (see `.nvmrc`) and pnpm `12.26.0` (the `packageManager` field in `package.json`). pnpm 12 does not ship with Node, so install it with `npm install -g --allow-scripts=pnpm pnpm@12.26.0`.
 
 ### Configuration
 
