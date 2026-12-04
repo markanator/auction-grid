@@ -5,6 +5,7 @@
 using AuctionService;
 using AuctionService.Data;
 using Contracts;
+using MapsterMapper;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Wolverine;
@@ -20,8 +21,7 @@ builder.Services.AddControllers();
 builder.Services.AddDbContext<AuctionDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"))
   );
-// Add AutoMapper
-builder.Services.AddAutoMapper(cfg => { }, AppDomain.CurrentDomain.GetAssemblies());
+builder.Services.AddSingleton<IMapper>(new Mapper(MappingConfig.Create()));
 builder.Host.UseWolverine(opts =>
 {
     var rabbit = opts.UseRabbitMq(factory =>
