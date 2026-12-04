@@ -38,12 +38,14 @@ public class AuctionsController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<List<AuctionDto>>> GetAllAuctions(string date)
+    public async Task<ActionResult<List<AuctionDto>>> GetAllAuctions(DateTime? date)
     {
-        var query = _context.Auctions.OrderBy(a => a.Item.Make).AsQueryable();
-        if (!string.IsNullOrEmpty(date))
+        // An auction without an item is broken data that cannot be projected; leave it out so the rest still load.
+        var query = _context.Auctions.Where(a => a.Item != null).OrderBy(a => a.Item.Make).AsQueryable();
+        if (date.HasValue)
         {
-            query = query.Where(x => x.UpdatedAt.CompareTo(DateTime.Parse(date).ToUniversalTime()) > 0);
+            var since = date.Value.AsUtc();
+            query = query.Where(x => x.UpdatedAt > since);
         }
 
         return await query.ProjectToType<AuctionDto>(_mapper.Config).ToListAsync();
@@ -93,6 +95,7 @@ public class AuctionsController : ControllerBase
 
         if (auction is null) return NotFound();
         if (auction.Seller != User.Identity.Name) return Forbid();
+        if (auction.Item is null) return Conflict("Auction has no item and cannot be updated.");
 
         auction.Item.Make = updateAuctionDto.Make ?? auction.Item.Make;
         auction.Item.Model = updateAuctionDto.Model ?? auction.Item.Model;

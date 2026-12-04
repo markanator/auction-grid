@@ -22,6 +22,14 @@ public class CreateAuctionDto
     public string ImageUrl { get; set; }
     [Required]
     public int ReservePrice { get; set; }
+
+    private DateTime? _auctionEnd;
+
+    // Nullable so that [Required] can tell an omitted value from a real one.
     [Required]
-    public DateTime AuctionEnd { get; set; }
+    public DateTime? AuctionEnd
+    {
+        get => _auctionEnd;
+        set => _auctionEnd = value?.AsUtc();
+    }
 }
