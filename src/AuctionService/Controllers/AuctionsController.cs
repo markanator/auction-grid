@@ -58,7 +58,8 @@ public class AuctionsController : ControllerBase
             // eager load Item properties
             .Include(a => a.Item)
             .FirstOrDefaultAsync(a => a.Id == id);
-        if (auction is null) return NotFound();
+        // An auction without an item is broken data that cannot be projected.
+        if (auction?.Item is null) return NotFound();
         // map to AuctionDto
         return _mapper.Map<AuctionDto>(auction);
     }
