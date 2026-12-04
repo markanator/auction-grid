@@ -15,7 +15,7 @@ spec:
           image: postgres:17
           command: ["sh", "-c", "until pg_isready -h postgres -U postgres; do sleep 2; done"]
         - name: wait-for-rabbitmq
-          image: busybox:1.37
+          image: busybox:1.38
           command: ["sh", "-c", "until nc -z rabbitmq 5672; do sleep 2; done"]
       containers:
         - name: bid-svc

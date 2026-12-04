@@ -13,11 +13,13 @@ spec:
     spec:
       containers:
         - name: meilisearch
-          image: getmeili/meilisearch:v1.56
+          image: getmeili/meilisearch:v1.59
           ports: [{ containerPort: 7700 }]
           env:
             - name: MEILI_MASTER_KEY
               valueFrom: { secretKeyRef: { name: auction-secrets, key: meili-master-key } }
+            # upgrade an existing data volume in place when the image minor version moves
+            - { name: MEILI_UPGRADE_DB, value: "true" }
           readinessProbe:
             httpGet: { path: /health, port: 7700 }
             periodSeconds: 5
