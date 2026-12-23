@@ -21,7 +21,7 @@ services:
     ports:
       - 7777:8080
   meilisearch:
-    image: getmeili/meilisearch:v1.59
+    image: getmeili/meilisearch:v1.60
     environment:
       - MEILI_MASTER_KEY=${MEILI_MASTER_KEY:-devMasterKey1234567890}
       # upgrade an existing meili_data volume in place when the image minor version moves

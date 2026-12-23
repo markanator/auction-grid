@@ -13,7 +13,7 @@ spec:
     spec:
       containers:
         - name: meilisearch
-          image: getmeili/meilisearch:v1.59
+          image: getmeili/meilisearch:v1.60
           ports: [{ containerPort: 7700 }]
           env:
             - name: MEILI_MASTER_KEY
