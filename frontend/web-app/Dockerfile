@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 ARG NODE_VERSION=26
-ARG PNPM_VERSION=12.26.0
+ARG PNPM_VERSION=12.30.1
 
 FROM node:${NODE_VERSION}-alpine AS base
 ARG PNPM_VERSION
